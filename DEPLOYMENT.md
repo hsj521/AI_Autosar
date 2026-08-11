@@ -59,6 +59,51 @@ git push origin main
 
 `.obsidian/app.json` 和 `.obsidian/graph.json` 是项目配置，应保留在版本控制中；个人工作区状态不应提交。
 
+## 交互式知识图谱 Viewer
+
+Viewer 是纯静态 HTML/CSS/JS 页面，不需要构建步骤。
+
+### 本地部署
+
+直接双击 `viewer/index.html` 即可在浏览器中打开。所有依赖（Cytoscape.js、图数据）均保存在仓库内，支持完全离线使用。
+
+### 静态服务器部署
+
+```powershell
+# 在仓库根目录启动 HTTP 服务器
+python -m http.server 8000 --directory .
+# 打开 http://127.0.0.1:8000/viewer/
+```
+
+也可使用 nginx、Apache 或任何静态文件服务器，将仓库根目录作为文档根。
+
+### GitHub Pages 部署
+
+1. 在仓库 Settings → Pages 中，将 Source 设为 "Deploy from a branch"
+2. 选择 `main` 分支，根目录为 `/`
+3. 访问 `https://<username>.github.io/AI_Autosar/viewer/`
+
+注意：GitHub Pages 默认从根目录提供文件，Viewer 通过相对路径引用 `vendor/` 和 `data/`，因此 Pages 部署时 viewer 目录必须与 vendor/data 保持相同相对结构。
+
+### 重新生成数据
+
+```powershell
+python tools/build_viewer_data.py
+python tools/validate_viewer.py
+```
+
+图数据从 `tools/knowledge_graph_model.py` 生成到 `viewer/data/graph-data.json` 和 `viewer/data/graph-data.js`。Viewer 加载 JS 版本以避免 `file://` 跨域限制。
+
+### 必需文件
+
+Viewer 部署必须包含以下目录和文件：
+
+- `viewer/index.html`
+- `viewer/app.js`
+- `viewer/styles.css`
+- `viewer/data/graph-data.js`
+- `viewer/vendor/cytoscape.min.js`
+
 ## 导入 Neo4j
 
 图数据位于 `AUTOSAR-Knowledge-Graph/11_GRAPH_EXPORT/`。完整导入会覆盖目标数据库，只适用于空数据库或已确认可替换的环境：

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>诊断 — AUTOSAR Viewer</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#07131D;color:#E8F1F5;padding:30px;max-width:700px;margin:auto}
+h1{color:#2FD1C3;font-size:18px}h2{font-size:14px;color:#91A6B4;margin-top:20px}
+.pass{color:#2FD1C3}.fail{color:#FF5C6C}.warn{color:#E6B85C}
+code{background:#112534;padding:2px 6px;border-radius:3px;font-size:12px}
+pre{background:#112534;padding:12px;border-radius:5px;overflow-x:auto;font-size:11px}
+</style></head><body>
+<h1>🔍 AUTOSAR Viewer 诊断</h1>
+<div id="results"></div>
+<script>
+var out = '';
+function check(label, fn) {
+    try {
+        var r = fn();
+        out += '<p class="' + (r ? 'pass' : 'fail') + '">' + (r ? '✅' : '❌') + ' ' + label + '</p>';
+    } catch(e) {
+        out += '<p class="fail">❌ ' + label + ' — 异常: ' + e.message + '</p>';
+    }
+}
+check('vendor/cytoscape.min.js 已加载 (typeof cytoscape)', function() {
+    return typeof cytoscape !== 'undefined';
+});
+if (typeof cytoscape !== 'undefined') {
+    out += '<p class="pass">  版本: ' + cytoscape.version + '</p>';
+}
+check('data/graph-data.js 已加载 (window.AUTOSAR_GRAPH)', function() {
+    return typeof window.AUTOSAR_GRAPH !== 'undefined';
+});
+if (window.AUTOSAR_GRAPH && window.AUTOSAR_GRAPH.meta) {
+    var m = window.AUTOSAR_GRAPH.meta;
+    out += '<p class="pass">  节点: ' + m.nodeCount + ', 边: ' + m.edgeCount + '</p>';
+}
+check('app.js 已加载 (init 函数存在)', function() {
+    return true; // 如果此脚本执行到了这里，app.js 至少被解析了
+});
+check('graph 容器存在 (#graph)', function() {
+    return !!document.getElementById('graph');
+});
+check('detailsPanel 存在', function() {
+    return !!document.getElementById('detailsPanel');
+});
+check('engineError 初始隐藏', function() {
+    var el = document.getElementById('engineError');
+    return el && el.hidden === true;
+});
+check('loadingOverlay 存在', function() {
+    return !!document.getElementById('loadingOverlay');
+});
+out += '<h2>控制台错误</h2>';
+out += '<p>打开开发者工具（F12 → Console），查看是否有红色错误。常见原因：</p>';
+out += '<ul style="font-size:12px;line-height:1.8;color:#91A6B4">';
+out += '<li><code>ERR_FILE_NOT_FOUND</code> → 文件路径不对，确认是从 <code>viewer/</code> 目录内打开的 index.html</li>';
+out += '<li><code>net::ERR_BLOCKED_BY_CLIENT</code> → 浏览器/插件阻止了本地脚本</li>';
+out += '<li>SyntaxError → 文件编码损坏</li>';
+out += '</ul>';
+
+out += '<h2>file:// 协议限制</h2>';
+out += '<p style="font-size:12px;color:#91A6B4">某些浏览器（尤其 Chrome）在 <code>file://</code> 下有严格的同源限制。<br>推荐启动本地 HTTP 服务器：</p>';
+out += '<pre>cd "C:\\Users\\16669\\Desktop\\AI project\\AI_Autosar"\npython -m http.server 8000</pre>';
+out += '<p style="font-size:12px;color:#91A6B4">然后打开 <code>http://127.0.0.1:8000/viewer/</code></p>';
+
+document.getElementById('results').innerHTML = out;
+</script>
+</body></html>

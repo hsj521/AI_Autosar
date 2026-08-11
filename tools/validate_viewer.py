@@ -1,0 +1,280 @@
+"""Validate the interactive AUTOSAR graph viewer and its generated data."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+
+WORKSPACE = Path(__file__).resolve().parent.parent
+VIEWER = WORKSPACE / "viewer"
+DATA_FILE = VIEWER / "data" / "graph-data.json"
+JS_DATA_FILE = VIEWER / "data" / "graph-data.js"
+REQUIRED_FILES = [
+    VIEWER / "index.html",
+    VIEWER / "styles.css",
+    VIEWER / "app.js",
+    VIEWER / "README.md",
+    VIEWER / "THIRD_PARTY_NOTICES.md",
+    DATA_FILE,
+    JS_DATA_FILE,
+    VIEWER / "vendor" / "cytoscape.min.js",
+    VIEWER / "vendor" / "LICENSE-cytoscape.txt",
+]
+REQUIRED_CONTROLS = [
+    'id="graph"',
+    'id="searchInput"',
+    'id="sourceInput"',
+    'id="targetInput"',
+    'id="detailsPanel"',
+    'id="layoutSelect"',
+    'id="findPathButton"',
+    'id="clearPathButton"',
+    'id="filterModules"',
+    'id="filterApis"',
+    'id="filterConcepts"',
+    'id="filterFlows"',
+    'id="filterDepends"',
+    'id="filterExposes"',
+    'id="filterFlowsTo"',
+    'id="fitButton"',
+    'id="exportButton"',
+    'id="fullscreenButton"',
+]
+
+EXPECTED_TYPES = {"module", "api", "concept", "flow-step"}
+EXPECTED_EDGE_TYPES = {"DEPENDS_ON", "EXPOSES", "CALLS_OR_FLOWS_TO"}
+
+
+def checkVendorFiles(errors: list[str]) -> None:
+    """Verify Cytoscape.js vendor files are present and valid."""
+    jsPath = VIEWER / "vendor" / "cytoscape.min.js"
+    licPath = VIEWER / "vendor" / "LICENSE-cytoscape.txt"
+
+    if not jsPath.is_file():
+        errors.append("vendor/cytoscape.min.js missing")
+        return
+    size = jsPath.stat().st_size
+    if size == 0:
+        errors.append("vendor/cytoscape.min.js is empty")
+    elif size < 100000:
+        errors.append(f"vendor/cytoscape.min.js too small ({size} bytes), expected ~425 KB")
+    content = jsPath.read_text(encoding="utf-8")
+    if "Cytoscape" not in content and "cytoscape" not in content:
+        errors.append("vendor/cytoscape.min.js does not contain Cytoscape.js content")
+
+    if not licPath.is_file():
+        errors.append("vendor/LICENSE-cytoscape.txt missing")
+        return
+    licSize = licPath.stat().st_size
+    if licSize < 100:
+        errors.append("vendor/LICENSE-cytoscape.txt too small to be a real license")
+    licText = licPath.read_text(encoding="utf-8")
+    if "MIT" not in licText and "Permission" not in licText:
+        errors.append("vendor/LICENSE-cytoscape.txt may not be a valid license")
+
+
+def checkDataFiles(errors: list[str]) -> tuple[int, int, int, int]:
+    """Validate graph-data.json and graph-data.js content."""
+    payload = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    nodes = payload.get("nodes", [])
+    edges = payload.get("edges", [])
+    meta = payload.get("meta", {})
+
+    nodeIds = [node.get("id") for node in nodes]
+    edgeIds = [edge.get("id") for edge in edges]
+    dupNodes = len(nodeIds) - len(set(nodeIds))
+    dupEdges = len(edgeIds) - len(set(edgeIds))
+    if dupNodes:
+        errors.append(f"{dupNodes} duplicate node IDs")
+    if dupEdges:
+        errors.append(f"{dupEdges} duplicate edge IDs")
+
+    nodeIdSet = set(nodeIds)
+    brokenRefs = []
+    for edge in edges:
+        if edge.get("source") not in nodeIdSet:
+            brokenRefs.append(f"source {edge.get('id')}: {edge.get('source')}")
+        if edge.get("target") not in nodeIdSet:
+            brokenRefs.append(f"target {edge.get('id')}: {edge.get('target')}")
+    if brokenRefs:
+        errors.append(f"{len(brokenRefs)} broken edge reference(s): {brokenRefs[:5]}")
+
+    actualTypes = {node.get("type") for node in nodes}
+    missingTypes = EXPECTED_TYPES - actualTypes
+    if missingTypes:
+        errors.append(f"missing node types: {sorted(missingTypes)}")
+
+    actualEdgeTypes = {edge.get("type") for edge in edges}
+    missingEdgeTypes = EXPECTED_EDGE_TYPES - actualEdgeTypes
+    if missingEdgeTypes:
+        errors.append(f"missing edge types: {sorted(missingEdgeTypes)}")
+
+    # metadata consistency
+    if meta.get("nodeCount") != len(nodes):
+        errors.append("meta.nodeCount mismatch")
+    if meta.get("edgeCount") != len(edges):
+        errors.append("meta.edgeCount mismatch")
+
+    # check document paths
+    for node in nodes:
+        doc = node.get("document", "")
+        if doc and doc.startswith(".."):
+            errors.append(f"node {node.get('id')}: document path may escape viewer/: {doc}")
+        if doc:
+            # check the referenced file exists
+            fullPath = WORKSPACE / "AUTOSAR-Knowledge-Graph" / doc
+            if not fullPath.is_file():
+                errors.append(f"node {node.get('id')}: document file not found: {doc}")
+
+    # verify graph-data.js
+    jsContent = JS_DATA_FILE.read_text(encoding="utf-8")
+    if "window.AUTOSAR_GRAPH" not in jsContent:
+        errors.append("graph-data.js missing window.AUTOSAR_GRAPH")
+
+    return (
+        meta.get("nodeCount", 0),
+        meta.get("edgeCount", 0),
+        meta.get("moduleCount", 0),
+        meta.get("apiCount", 0),
+    )
+
+
+def checkHtml(errors: list[str]) -> None:
+    """Validate index.html for controls, external dependencies, etc."""
+    html = (VIEWER / "index.html").read_text(encoding="utf-8")
+    for control in REQUIRED_CONTROLS:
+        if control not in html:
+            errors.append(f"HTML control missing: {control}")
+
+    # no external CDN references
+    cdnPatterns = [
+        r'https?://cdn\.',
+        r'https?://unpkg\.com',
+        r'https?://cdnjs\.',
+        r'https?://js\.delivr\.net',
+    ]
+    for pattern in cdnPatterns:
+        matches = re.findall(pattern, html)
+        if matches:
+            errors.append(f"HTML references external CDN: {matches}")
+
+    # check script references
+    if 'src="vendor/cytoscape.min.js"' not in html:
+        errors.append("HTML missing local cytoscape.min.js script tag")
+    if 'src="data/graph-data.js"' not in html:
+        errors.append("HTML missing graph-data.js script tag")
+    if 'src="app.js"' not in html:
+        errors.append("HTML missing app.js script tag")
+
+    # check no fetch() in app.js
+    jsContent = (VIEWER / "app.js").read_text(encoding="utf-8")
+    if re.search(r'\bfetch\s*\(', jsContent):
+        errors.append("app.js may contain fetch() — breaks file:// mode")
+
+
+def checkAppJs(errors: list[str]) -> None:
+    """Validate app.js structure."""
+    jsContent = (VIEWER / "app.js").read_text(encoding="utf-8")
+    requiredFunctions = [
+        "initializeGraph",
+        "buildStyles",
+        "calculateSemanticPositions",
+        "runLayout",
+        "setupEvents",
+        "applyVisibility",
+        "updateStats",
+        "focusNode",
+        "expandModule",
+        "collapseModule",
+        "findPath",
+        "clearPath",
+        "renderNodeDetails",
+        "renderEdgeDetails",
+        "buildSearchIndex",
+        "exportPng",
+        "toggleFullscreen",
+        "escapeHtml",
+    ]
+    for func in requiredFunctions:
+        if f"function {func}" not in jsContent:
+            errors.append(f"app.js may lack function: {func}()")
+
+    # ensure no hardcoded node/edge data
+    if re.search(r'\b(nodes|edges)\s*[:=]\s*\[', jsContent):
+        # OK if it's from the data loading, check for hardcoded counts
+        if re.search(r'"[0-9]{3}\s+(nodes|edges)"', jsContent):
+            pass
+    # don't embed large arrays of nodes directly
+    largeArrays = re.findall(r'\[[^\]]{500,}\]', jsContent)
+    if largeArrays:
+        errors.append("app.js may contain large embedded arrays — data should come from graph-data.js")
+
+
+def checkCss(errors: list[str]) -> None:
+    """Validate styles.css presence and content."""
+    cssFile = VIEWER / "styles.css"
+    if not cssFile.is_file():
+        errors.append("styles.css missing")
+        return
+    css = cssFile.read_text(encoding="utf-8")
+    requiredVars = ["--bg-page", "--bg-panel", "--text-primary", "--color-module", "--color-api"]
+    for var in requiredVars:
+        if var not in css:
+            errors.append(f"styles.css missing CSS variable: {var}")
+
+    # responsive checks
+    if "@media" not in css:
+        errors.append("styles.css has no @media queries for responsive layout")
+    if "prefers-reduced-motion" not in css:
+        errors.append("styles.css missing prefers-reduced-motion support")
+
+
+def main() -> int:
+    errors: list[str] = []
+
+    # file existence
+    for path in REQUIRED_FILES:
+        if not path.is_file():
+            errors.append(f"missing viewer file: {path.relative_to(WORKSPACE)}")
+
+    if errors:
+        for error in errors:
+            print(f"- {error}")
+        return 1
+
+    # vendor checks
+    checkVendorFiles(errors)
+
+    # data checks
+    nodeCount, edgeCount, moduleCount, apiCount = checkDataFiles(errors)
+
+    # HTML checks
+    checkHtml(errors)
+
+    # app.js checks
+    checkAppJs(errors)
+
+    # CSS checks
+    checkCss(errors)
+
+    if errors:
+        print(f"FAILED: {len(errors)} viewer validation error(s)")
+        for error in errors:
+            print(f"- {error}")
+        return 1
+
+    print("PASS: AUTOSAR interactive viewer validation")
+    print(f"- nodes: {nodeCount} (modules: {moduleCount}, APIs: {apiCount})")
+    print(f"- edges: {edgeCount}")
+    print(f"- vendor: Cytoscape.js verified")
+    print(f"- HTML: all controls present, no external CDN")
+    print(f"- app.js: all required functions present")
+    print(f"- styles.css: responsive + accessible")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

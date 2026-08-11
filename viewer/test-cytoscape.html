@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="UTF-8"><title>Cytoscape Test</title></head><body>
+<h1>Cytoscape 加载测试</h1>
+<div id="result" style="padding:20px;font-family:monospace;"></div>
+<script src="vendor/cytoscape.min.js"></script>
+<script>
+var r = document.getElementById('result');
+if (typeof cytoscape === 'undefined') {
+    r.innerHTML = '<p style="color:red">❌ cytoscape 未定义 — vendor/cytoscape.min.js 加载失败</p>';
+    r.innerHTML += '<p>请检查浏览器控制台（F12 → Console）查看具体错误。</p>';
+} else {
+    r.innerHTML = '<p style="color:green">✅ cytoscape 已加载，版本: ' + cytoscape.version + '</p>';
+    r.innerHTML += '<p>cytoscape.min.js 工作正常。</p>';
+}
+</script>
+</body></html>

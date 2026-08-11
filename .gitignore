@@ -26,3 +26,5 @@ AUTOSAR-Knowledge-Graph/.trash/
 *.pdf
 *.tmp
 *.log
+.gstack/
+.browse-state/
