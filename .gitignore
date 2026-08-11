@@ -28,3 +28,5 @@ AUTOSAR-Knowledge-Graph/.trash/
 *.log
 .gstack/
 .browse-state/
+qa-browse-state/
+qa-evidence/
