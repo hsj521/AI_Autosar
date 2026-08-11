@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.python-version
+.venv/
+venv/
+
+# Test and tooling caches
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Obsidian user-local state
+AUTOSAR-Knowledge-Graph/.obsidian/workspace*.json
+AUTOSAR-Knowledge-Graph/.trash/
+
+# Local specifications and temporary output
+*.pdf
+*.tmp
+*.log

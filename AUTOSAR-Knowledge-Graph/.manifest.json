@@ -1,0 +1,378 @@
+{
+  "schema_version": "1.0.0",
+  "autosar_baseline": "R22-11",
+  "comparison_release": "R20-11",
+  "generated_on": "2026-08-11",
+  "files": [
+    {
+      "path": ".obsidian/app.json",
+      "sha256": "9ac9a576a3c6b350b01d229f273b55b1a616204e44f20063e571f0813908cc52",
+      "bytes": 67
+    },
+    {
+      "path": ".obsidian/graph.json",
+      "sha256": "aa27311151515264d506906cf8df7e895c0e482290d217aa72b3df5ad7d4335e",
+      "bytes": 664
+    },
+    {
+      "path": "00_Architecture/Application_Software.md",
+      "sha256": "ef0b83bcf88d2e5db6450ab64b4f5aec4e95dba0a6d7876057246baada8b24b2",
+      "bytes": 1404
+    },
+    {
+      "path": "00_Architecture/AUTOSAR_Classic_Architecture.md",
+      "sha256": "d128b0e4571671785155242852c39943b7e210d8ed177989f663a9b5c1ca0be8",
+      "bytes": 2619
+    },
+    {
+      "path": "00_Architecture/MCAL_Layer.md",
+      "sha256": "495b715940357b74c200ddf84b680da7025909c52637dc6cdd010cc7638a626c",
+      "bytes": 1497
+    },
+    {
+      "path": "00_Architecture/Microcontroller_Hardware.md",
+      "sha256": "1245a397551f71b55dd61439fe7dcd23d687a2029c8998c293d1ff6a50f6d8d6",
+      "bytes": 1741
+    },
+    {
+      "path": "00_Architecture/README.md",
+      "sha256": "dfbeecc0021a4be6656294678920e57251b76234d77e5e77cc26d5f845b365a6",
+      "bytes": 972
+    },
+    {
+      "path": "00_Architecture/Relationship_Types.md",
+      "sha256": "a8944a98d56120ef51bee7646b86e87c7930658dee0c3c7df2b4bab8a7246b5c",
+      "bytes": 1529
+    },
+    {
+      "path": "00_Architecture/Service_Layer.md",
+      "sha256": "5e537846551fb8d55e0b9a54bbb765d1d79aa45525915b0dbe34019f204d59ca",
+      "bytes": 1055
+    },
+    {
+      "path": "01_SWC/README.md",
+      "sha256": "491944e6c137c5d77684b0c09ef51927104d4adc0ef32729ea18264d0918b800",
+      "bytes": 472
+    },
+    {
+      "path": "01_SWC/SWC.md",
+      "sha256": "41f59bb09609f3e763ca051b5a95f4d35e1ddf71a87525953305925ce943d60b",
+      "bytes": 4527
+    },
+    {
+      "path": "02_RTE/README.md",
+      "sha256": "aec42c0e79b9300eb58ecc7d21dd4e665f9c96cfb17b96d98943596002418dee",
+      "bytes": 472
+    },
+    {
+      "path": "02_RTE/RTE.md",
+      "sha256": "03a4b5c1294c58e977f9fcce9f80b346748145dc5dacc4cf9f29d8fe04d0f4c8",
+      "bytes": 6026
+    },
+    {
+      "path": "03_BSW/Communication/CanIf.md",
+      "sha256": "43e62aee8d351c753cac2052a637ccb19d4606685d870787de229e6b1af5aef1",
+      "bytes": 5043
+    },
+    {
+      "path": "03_BSW/Communication/CanTp.md",
+      "sha256": "ff94b403f286993be2702556d48eb5f691b480c2d52d53ddf28117de5d0f0c11",
+      "bytes": 5456
+    },
+    {
+      "path": "03_BSW/Communication/Com.md",
+      "sha256": "9548a6f8b40730298b85d80e255e027825fbfcec62b1b40bc4f76033e0dc9ad3",
+      "bytes": 4769
+    },
+    {
+      "path": "03_BSW/Communication/EthIf.md",
+      "sha256": "5da6e9033e810286af780373fbcbbe85d6fe0fe15133e2d659974f255c87a65d",
+      "bytes": 5055
+    },
+    {
+      "path": "03_BSW/Communication/LinIf.md",
+      "sha256": "a0bb8ed9ffb70da2b577abfe2df7775217e5e0c8eddf9d64c97d401ce66dfe27",
+      "bytes": 4612
+    },
+    {
+      "path": "03_BSW/Communication/PduR.md",
+      "sha256": "c46047908dfd0631cd5e0563ee34cabc6721bc3e8692ab6df79cf15941f89c9b",
+      "bytes": 6501
+    },
+    {
+      "path": "03_BSW/Communication/README.md",
+      "sha256": "d9193df073d8402266f035d3947b5c3c7514330f2734f4b542419d7dac529dc5",
+      "bytes": 719
+    },
+    {
+      "path": "03_BSW/Diagnostic/Dcm.md",
+      "sha256": "3ae0b238fd666841c1c6f7922f04f346a00279eeb0f8b52249752812297fb63e",
+      "bytes": 5594
+    },
+    {
+      "path": "03_BSW/Diagnostic/Dem.md",
+      "sha256": "ef069f5559af3b55d194014b251256f1caae0bd17bc17d4248df6ab88fec040b",
+      "bytes": 5225
+    },
+    {
+      "path": "03_BSW/Diagnostic/README.md",
+      "sha256": "f2d693811b621a7413c7a990993335ebfad3a67d4857592f2374c82927fa4e8b",
+      "bytes": 541
+    },
+    {
+      "path": "03_BSW/Memory/Fee.md",
+      "sha256": "84fdd2fafbd733813b83dab7e2cf19634d01c0e017bd5c7170ef1e3565d3f299",
+      "bytes": 4865
+    },
+    {
+      "path": "03_BSW/Memory/Fls.md",
+      "sha256": "f20d8bf9366aa7a268c085cf3d5d007f39a00c6abf3b0e6e10ac79430703d71e",
+      "bytes": 5116
+    },
+    {
+      "path": "03_BSW/Memory/MemIf.md",
+      "sha256": "e03cd1768e05d1bb079bc2f4172a2705f5e8a7ecbb9d61a1ef968583b4963564",
+      "bytes": 4255
+    },
+    {
+      "path": "03_BSW/Memory/NvM.md",
+      "sha256": "00e3c4b666819bd0fe60aecf2acabdb769f225d0cd0013d52cf6a3a0d677cdc8",
+      "bytes": 6058
+    },
+    {
+      "path": "03_BSW/Memory/README.md",
+      "sha256": "566cfb1109105fa86b9e0ac6b5a840ab07a18432765147e310aea6f6a59d2ca6",
+      "bytes": 595
+    },
+    {
+      "path": "03_BSW/OS/AUTOSAR_OS.md",
+      "sha256": "09666db8f7713a98995f3dfa7a1ff7923170166c81d5e65a6aad7e8a90f98b1b",
+      "bytes": 6734
+    },
+    {
+      "path": "03_BSW/OS/README.md",
+      "sha256": "66285572ee2547ff9837cf177b841c38389615321e6946639f779bfd7e949b02",
+      "bytes": 488
+    },
+    {
+      "path": "03_BSW/README.md",
+      "sha256": "ff1226f619bdd28db3a50cbaf16c18aefdc4ecc2b159a692cffd92dca01ec19f",
+      "bytes": 572
+    },
+    {
+      "path": "04_ECU_Abstraction/ECU_Abstraction.md",
+      "sha256": "de58b805d25918841b6da991eb608997b17cfb92df88b19eff88b304580ebcca",
+      "bytes": 4169
+    },
+    {
+      "path": "04_ECU_Abstraction/README.md",
+      "sha256": "c34a88168495e9fcd15c56d2372a93f08bbbe7eab920aef9dd353ac86c0e1ca8",
+      "bytes": 568
+    },
+    {
+      "path": "05_MCAL/Adc.md",
+      "sha256": "c031451a104d3cc86a854ea2445ed08794c6007adb1ebb90b51fa84717fa81a9",
+      "bytes": 5595
+    },
+    {
+      "path": "05_MCAL/Can.md",
+      "sha256": "8de60d2f4a2ce2ffa21097328dc7158ad65d76161814c2688167d0b1f4c27b39",
+      "bytes": 6009
+    },
+    {
+      "path": "05_MCAL/Dio.md",
+      "sha256": "774151cdbcf917a57991eb5d0465158940387f8ec9c9ebeb32a86e8de3af5b86",
+      "bytes": 4948
+    },
+    {
+      "path": "05_MCAL/Gpt.md",
+      "sha256": "76d41f90931ae124ebb80297f15be5270ff1d3f3d6a682422f592424bb4b3230",
+      "bytes": 6413
+    },
+    {
+      "path": "05_MCAL/Mcu.md",
+      "sha256": "a70e8670121141effd2950c1e9585a62fa3f0f4dd79360cd6168e68ee7b8dbb5",
+      "bytes": 5788
+    },
+    {
+      "path": "05_MCAL/Port.md",
+      "sha256": "6f875334818f53b652cf2f2d5892bba88ae3a62f3312b870f718862e0486db01",
+      "bytes": 4752
+    },
+    {
+      "path": "05_MCAL/Pwm.md",
+      "sha256": "b7b13e2ab7fd8321e1631bd121807e9c349387b595846da22c79ebeda455e4c7",
+      "bytes": 5013
+    },
+    {
+      "path": "05_MCAL/README.md",
+      "sha256": "04fec9981c69200c8428f35cbae923cd4215387d8cd5a82a56b59568d46111d8",
+      "bytes": 718
+    },
+    {
+      "path": "05_MCAL/Spi.md",
+      "sha256": "83c74c9a043e6b89cd73c2d8ec1342c0a6e31b04f7f3e8c700150f87134ca0f9",
+      "bytes": 6264
+    },
+    {
+      "path": "06_CDD/CDD.md",
+      "sha256": "b67daa5a1e8cac3fc471dd230a2693c54712360509eb682d71740e2f0075fb3b",
+      "bytes": 4888
+    },
+    {
+      "path": "06_CDD/README.md",
+      "sha256": "d145bda168f9f5c4da0789733b4da115c687b568939f6d8be130b926f2d45fbf",
+      "bytes": 472
+    },
+    {
+      "path": "07_API_REFERENCE/API_CLASSIFICATION.md",
+      "sha256": "0d8f24160ff8ba16f094350abc8f51f86fce9592bf650142439ea80ebfbc447f",
+      "bytes": 3645
+    },
+    {
+      "path": "07_API_REFERENCE/API_TABLE.md",
+      "sha256": "55673b3252e9a3e495c9001ccb9717b2a7a3dcc8607b50ffde8fbe51aa62b892",
+      "bytes": 48594
+    },
+    {
+      "path": "07_API_REFERENCE/README.md",
+      "sha256": "4fc4ac0ac68e19335c85cca53f512d46dc8cdb89263c342874461f57d1bf500f",
+      "bytes": 619
+    },
+    {
+      "path": "08_CALL_GRAPH/CAN_RX.md",
+      "sha256": "8caf82a504cedb730fa8552e6b6150cb540259f52637b4f347ab93d890a700b2",
+      "bytes": 3120
+    },
+    {
+      "path": "08_CALL_GRAPH/CAN_TX.md",
+      "sha256": "e8e17936586055f54e3187d52025b9f7fecfc23a5d0ff9611a812e97721d1b0c",
+      "bytes": 2282
+    },
+    {
+      "path": "08_CALL_GRAPH/DIAGNOSTIC.md",
+      "sha256": "aeeb171bc8ce6566056d51fbdf27c705ff35d4964adecd30565e6435a1b5dbd7",
+      "bytes": 3601
+    },
+    {
+      "path": "08_CALL_GRAPH/MEMORY.md",
+      "sha256": "081fc34b3e917f8b7812adfc97a7159c4d1b0acdb19b3e2525214011cba2840b",
+      "bytes": 2068
+    },
+    {
+      "path": "08_CALL_GRAPH/README.md",
+      "sha256": "c5cbc74ecdca9f497828981452603b331cad002bf2b26dcbaffdc12ffee60be1",
+      "bytes": 712
+    },
+    {
+      "path": "08_CALL_GRAPH/SPI_ACCESS.md",
+      "sha256": "afc8ebceca73d54b50e80d79b4138b846c5a40dc66c0a0128c09b30f792b396d",
+      "bytes": 2156
+    },
+    {
+      "path": "09_RUNTIME_FLOW/ECU_STARTUP.md",
+      "sha256": "6d9f1866a193e53320d37e5bcbeebe859b4ba560177e202effd6adc1653a5bdf",
+      "bytes": 2312
+    },
+    {
+      "path": "09_RUNTIME_FLOW/INTERRUPT_CALLBACK.md",
+      "sha256": "e9088418510ba6be0f0412c8fcf4ccc62ed4efa8b9f714c44bb3963a9347bbe3",
+      "bytes": 1572
+    },
+    {
+      "path": "09_RUNTIME_FLOW/OS_TASK_RUNTIME.md",
+      "sha256": "a2c4f2dea2ada299550f0d5926dda5e8a49464a773c820d71d4581d24a8e881a",
+      "bytes": 1733
+    },
+    {
+      "path": "09_RUNTIME_FLOW/README.md",
+      "sha256": "8f33ff52db64e8c268644b649793c098074714ac3fc98fdcb17509a96311388c",
+      "bytes": 690
+    },
+    {
+      "path": "10_USE_CASE/CAN_TO_CLUSTER.md",
+      "sha256": "f554d792138696931b20167c5fdfec4d77532180bcac50556545108ec196685b",
+      "bytes": 2108
+    },
+    {
+      "path": "10_USE_CASE/DTC_LIFECYCLE.md",
+      "sha256": "4e12550d136f7813945b473b114d09243a728aa14d710f2fb85b686833cba957",
+      "bytes": 2029
+    },
+    {
+      "path": "10_USE_CASE/IMPACT_CAN_WRITE.md",
+      "sha256": "395d6753be2911c075652f32ae2c6ada56e9f09a3991e4f445c9feffcd2bab6e",
+      "bytes": 1994
+    },
+    {
+      "path": "10_USE_CASE/MCAL_STARTUP.md",
+      "sha256": "3586ed20e7943b3a4cc777b3fcf91e4fc6e3ba269b491b2019382517ff22781e",
+      "bytes": 1666
+    },
+    {
+      "path": "10_USE_CASE/README.md",
+      "sha256": "6fe80360a9335bbd77622563b2536298b2e477e5f759ef0d52ec17f000deaf7a",
+      "bytes": 783
+    },
+    {
+      "path": "10_USE_CASE/SWC_TO_SPI.md",
+      "sha256": "dbf410fc6c351e886f2af93dca70eecdcfcae4e7f800a892780acb9ecb2847ed",
+      "bytes": 1536
+    },
+    {
+      "path": "11_GRAPH_EXPORT/edges.csv",
+      "sha256": "1d407cbea4ccc98221624bd8ce612622595a4dd0b1268538a712d62cde40e577",
+      "bytes": 29112
+    },
+    {
+      "path": "11_GRAPH_EXPORT/import.cypher",
+      "sha256": "c6ec1260bf97238321659fc3e621783a003c2a9f5b0960f4e88db17a3c4222a6",
+      "bytes": 738
+    },
+    {
+      "path": "11_GRAPH_EXPORT/nodes.csv",
+      "sha256": "b935f65da4b91d4b253119fdd1a5d0ad8063eba204f1da4f4ad009d0f7797051",
+      "bytes": 60735
+    },
+    {
+      "path": "11_GRAPH_EXPORT/README.md",
+      "sha256": "95c0a858c5351b9342937a984becd8565e71191ca58dae51bb2db428ca0e76e9",
+      "bytes": 1290
+    },
+    {
+      "path": "_templates/Module.md",
+      "sha256": "97cc9c754d3f973f5a8c2c326b6f7e394ff7fdf5543dabb58bca1c9a389e916e",
+      "bytes": 819
+    },
+    {
+      "path": "_templates/README.md",
+      "sha256": "007809468a2bc55bc0dfa7ba19ba162a00e81170358e39c729240f66354800b9",
+      "bytes": 501
+    },
+    {
+      "path": "INDEX.md",
+      "sha256": "f9ad97fb3f16ea11d46012b8b3938f84d2d49942851195fa309ff900e0c7cc6b",
+      "bytes": 8351
+    },
+    {
+      "path": "QUERY.md",
+      "sha256": "b7c519babf83afaa5dbe7a58f92f33a4a8731482ab8f2bdacaa1102dd31660a3",
+      "bytes": 4791
+    },
+    {
+      "path": "README.md",
+      "sha256": "6e0b6ca9fa27de5c12a8fdaf47d3315856d66310dfb5e171021ac8fa5e21a451",
+      "bytes": 4107
+    },
+    {
+      "path": "SCHEMA.md",
+      "sha256": "bf350a022aa7ae6e81df528f326e365fdb6279b2edc3a587a2e82778f1986cfd",
+      "bytes": 1633
+    },
+    {
+      "path": "SOURCES.md",
+      "sha256": "035ecc3b7767d8f02ebc99eed9901ac0c0ccc2c77cd09e3203c3e1f70537d6c0",
+      "bytes": 7660
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "collapse-filter": false,
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "colorGroups": [
+    {
+      "query": "path:01_SWC OR path:02_RTE",
+      "color": {
+        "a": 1,
+        "rgb": 16753920
+      }
+    },
+    {
+      "query": "path:03_BSW",
+      "color": {
+        "a": 1,
+        "rgb": 3394815
+      }
+    },
+    {
+      "query": "path:05_MCAL",
+      "color": {
+        "a": 1,
+        "rgb": 16724787
+      }
+    },
+    {
+      "query": "path:08_CALL_GRAPH OR path:09_RUNTIME_FLOW",
+      "color": {
+        "a": 1,
+        "rgb": 65280
+      }
+    }
+  ]
+}
