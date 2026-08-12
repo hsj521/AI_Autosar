@@ -101,6 +101,12 @@
         architecture: 0.85,
         engineering: 1.5
     };
+    /* 调用瀑布专用放宽阈值：全图缩放下仍保留调用细节 */
+    var ZOOM_LOD_BREADTHFIRST = {
+        overview: 0.30,
+        architecture: 0.55,
+        engineering: 1.0
+    };
     var ZOOM_LIMITS = {
         min: 0.2,
         max: 2.5,
@@ -181,7 +187,7 @@
                     'background-color': '#7C9CFF',
                     'label': 'data(name)',
                     'color': '#E8ECF4',
-                    'font-size': '16px',
+                    'font-size': '17px',
                     'font-family': '"Noto Sans SC","Microsoft YaHei UI",sans-serif',
                     'font-weight': 'bold',
                     'text-valign': 'bottom',
@@ -189,9 +195,9 @@
                     'text-margin-y': 8,
                     'text-wrap': 'wrap',
                     'text-max-width': '150px',
-                    'text-background-color': '#0F1521',
-                    'text-background-opacity': 0.94,
-                    'text-background-padding': 4,
+                    'text-background-color': '#0A0E17',
+                    'text-background-opacity': 0.96,
+                    'text-background-padding': 5,
                     'text-border-color': '#263653',
                     'text-border-width': 1,
                     'text-border-opacity': 0.9,
@@ -234,16 +240,16 @@
                     'background-color': '#70D6A3',
                     'label': 'data(name)',
                     'color': '#E8ECF4',
-                    'font-size': '14px',
+                    'font-size': '15px',
                     'font-family': '"JetBrains Mono","Cascadia Mono","Consolas",monospace',
                     'text-valign': 'bottom',
                     'text-halign': 'center',
                     'text-wrap': 'wrap',
                     'text-margin-y': 5,
                     'text-max-width': '120px',
-                    'text-background-color': '#0F1521',
-                    'text-background-opacity': 0.94,
-                    'text-background-padding': 3,
+                    'text-background-color': '#0A0E17',
+                    'text-background-opacity': 0.95,
+                    'text-background-padding': 4,
                     'shape': 'ellipse',
                     'width': 18,
                     'height': 18,
@@ -602,7 +608,12 @@
                     'curve-style': 'taxi',
                     'taxi-direction': 'downward',
                     'taxi-turn': 48,
-                    'taxi-turn-min-distance': 24
+                    'taxi-turn-min-distance': 24,
+                    'width': 3.2,
+                    'line-opacity': 0.85,
+                    'opacity': 0.92,
+                    'line-color': '#8FAEFF',
+                    'target-arrow-color': '#8FAEFF'
                 }
             },
             {
@@ -799,6 +810,62 @@
                 selector: '.trace-future',
                 style: {
                     'opacity': 0.12
+                }
+            },
+            /* ---- 调用瀑布：调用起点（SWC/DCM/OS）高亮 ---- */
+            {
+                selector: 'node.call-root',
+                style: {
+                    'background-fill': 'radial-gradient',
+                    'background-gradient-stop-colors': '#FFFFFF #8FAEFF #3D5FB8',
+                    'background-gradient-stop-positions': '0% 55% 100%',
+                    'border-width': 6,
+                    'border-color': '#FFFFFF',
+                    'underlay-color': '#6EA4FF',
+                    'underlay-opacity': 0.38,
+                    'underlay-padding': 12,
+                    'underlay-shape': 'ellipse',
+                    'z-index': 720,
+                    'transition-property': 'underlay-opacity underlay-padding',
+                    'transition-duration': '180ms'
+                }
+            },
+            {
+                selector: 'node.call-root.node-hover',
+                style: {
+                    'underlay-opacity': 0.55,
+                    'underlay-padding': 18
+                }
+            },
+            /* ---- 调用瀑布：层级渐暗（深色加深，层次可辨） ---- */
+            {
+                selector: 'node.call-depth-1',
+                style: {
+                    'opacity': 0.92
+                }
+            },
+            {
+                selector: 'node.call-depth-2',
+                style: {
+                    'opacity': 0.78
+                }
+            },
+            {
+                selector: 'node.call-depth-3',
+                style: {
+                    'opacity': 0.62
+                }
+            },
+            /* ---- 调用瀑布：roots 直接向下调用边强高亮 ---- */
+            {
+                selector: 'edge.call-primary-edge',
+                style: {
+                    'width': 4,
+                    'line-opacity': 1,
+                    'opacity': 1,
+                    'line-color': '#FFB35C',
+                    'target-arrow-color': '#FFB35C',
+                    'z-index': 640
                 }
             }
         ];
@@ -1094,6 +1161,114 @@
         fitElements(elements, { padding: 28, animate: animate });
     }
 
+    /* ==========================================================
+       调用瀑布（breadthfirst）：默认聚焦调用主干
+       roots（SWC/DCM/OS）+ 2 层调用子图 + 直接 API
+       ========================================================== */
+    function getCallTreeRoots() {
+        if (!cy) { return cy ? cy.collection() : null; }
+        return cy.getElementById('module:swc')
+            .union(cy.getElementById('module:dcm'))
+            .union(cy.getElementById('module:os'))
+            .intersection(getVisibleElements());
+    }
+
+    function focusCallTree() {
+        if (!cy) { fitAll(false); return; }
+        var roots = getCallTreeRoots();
+        if (!roots || roots.empty()) { fitAll(false); return; }
+
+        var focus = roots;
+        var frontier = roots;
+        var visited = {};
+        roots.forEach(function (node) { visited[node.id()] = true; });
+
+        /* BFS 收集 2 层调用子图（DEPENDS_ON / CALLS / SCHEDULES 有向下游） */
+        for (var depth = 0; depth < 1; depth++) {
+            var next = cy.collection();
+            frontier.forEach(function (node) {
+                node.outgoers('edge').forEach(function (edge) {
+                    var target = edge.target();
+                    if (!visited[target.id()] && target.data('_visible') &&
+                        ['DEPENDS_ON', 'CALLS_OR_FLOWS_TO', 'SCHEDULES_OR_ACTIVATES'].indexOf(edge.data('type')) >= 0) {
+                        visited[target.id()] = true;
+                        next = next.union(target);
+                    }
+                });
+            });
+            if (next.empty()) { break; }
+            focus = focus.union(next);
+            frontier = next;
+        }
+
+        /* 加入 roots 直接 EXPOSES 的 API（调用细节入口） */
+        var directApis = cy.collection();
+        roots.nodes().forEach(function (module) {
+            module.outgoers('edge[type="EXPOSES"]').forEach(function (edge) {
+                var api = edge.target();
+                if (api.isNode() && api.data('_visible') && !visited[api.id()]) {
+                    visited[api.id()] = true;
+                    directApis = directApis.union(api);
+                }
+            });
+        });
+        focus = focus.union(directApis);
+
+        /* 聚焦主干前先恢复元素显示，避免 LOD 隐藏影响 fit 范围 */
+        cy.batch(function () {
+            focus.forEach(function (el) {
+                el.removeClass('lod-hidden');
+                el.style('display', 'element');
+            });
+        });
+         fitElements(focus, { padding: 56, animate: false, maxZoom: 1.25 });
+    }
+
+    /* ==========================================================
+       调用瀑布层次样式：roots 高亮 + 按深度渐暗
+       ========================================================== */
+    function applyCallHierarchyStyles() {
+        if (!cy) { return; }
+        var layoutName = document.getElementById('layoutSelect') ?
+            document.getElementById('layoutSelect').value : '';
+        cy.nodes().removeClass('call-root call-depth-1 call-depth-2 call-depth-3');
+        cy.edges().removeClass('call-primary-edge');
+        if (layoutName !== 'breadthfirst') { return; }
+
+        var roots = getCallTreeRoots();
+        if (!roots || roots.empty()) { return; }
+        roots.addClass('call-root');
+
+        var frontier = roots;
+        var visited = {};
+        roots.forEach(function (node) { visited[node.id()] = 0; });
+        for (var depth = 1; depth <= 3; depth++) {
+            var next = cy.collection();
+            frontier.forEach(function (node) {
+                node.outgoers('edge[type="DEPENDS_ON"], edge[type="CALLS_OR_FLOWS_TO"], edge[type="SCHEDULES_OR_ACTIVATES"]')
+                    .forEach(function (edge) {
+                        var target = edge.target();
+                        if (target.isNode() && target.data('type') === 'module' &&
+                            visited[target.id()] === undefined && target.data('_visible')) {
+                            visited[target.id()] = depth;
+                            next = next.union(target);
+                        }
+                    });
+            });
+            if (next.empty()) { break; }
+            next.addClass('call-depth-' + depth);
+            frontier = next;
+        }
+
+        /* roots 直接向下的调用边为强高亮 */
+        var primaryEdges = cy.collection();
+        roots.nodes().forEach(function (module) {
+            module.outgoers('edge[type="CALLS_OR_FLOWS_TO"], edge[type="SCHEDULES_OR_ACTIVATES"]')
+                .forEach(function (edge) { primaryEdges = primaryEdges.union(edge); });
+        });
+        primaryEdges.addClass('call-primary-edge');
+    }
+
     function getTraceElements() {
         if (!cy || !viewState.trace) { return cy ? cy.collection() : null; }
         var elements = cy.collection();
@@ -1163,10 +1338,18 @@
         applyCameraViewport(viewport, true);
     }
 
+    function getActiveLodThresholds() {
+        var layoutSelect = document.getElementById('layoutSelect');
+        var layoutName = layoutSelect ? layoutSelect.value : 'orbit';
+        if (layoutName === 'breadthfirst') { return ZOOM_LOD_BREADTHFIRST; }
+        return ZOOM_LOD;
+    }
+
     function getLOD(zoom) {
-        if (zoom < ZOOM_LOD.overview) { return 'overview'; }
-        if (zoom < ZOOM_LOD.architecture) { return 'architecture'; }
-        if (zoom < ZOOM_LOD.engineering) { return 'engineering'; }
+        var t = getActiveLodThresholds();
+        if (zoom < t.overview) { return 'overview'; }
+        if (zoom < t.architecture) { return 'architecture'; }
+        if (zoom < t.engineering) { return 'engineering'; }
         return 'detail';
     }
 
@@ -1895,7 +2078,7 @@
                     fit: false,
                     padding: 110,
                     directed: true,
-                    spacingFactor: 2.20,
+                    spacingFactor: 1.35,
                     nodeDimensionsIncludeLabels: true,
                     roots: hierarchyRoots
                 });
@@ -1928,8 +2111,13 @@
             positionLayoutAnchors(layoutName);
             applyReadableZoomConstraint(layoutName);
             applyLOD(getLOD(cy.zoom()), true);
-            fitAll(false);
+            if (layoutName === 'breadthfirst') {
+                focusCallTree();               // 调用瀑布：默认聚焦调用主干
+            } else {
+                fitAll(false);
+            }
             applyLOD(getLOD(cy.zoom()), true);
+            applyCallHierarchyStyles();
             syncOrbitBackdrop();
             scheduleMiniMap();
         }

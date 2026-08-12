@@ -30,3 +30,7 @@ AUTOSAR-Knowledge-Graph/.trash/
 .browse-state/
 qa-browse-state/
 qa-evidence/
+
+# Backup files (rollback safety, not for repository)
+*.bak-*
+*.bak

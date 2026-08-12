@@ -460,11 +460,18 @@ def checkAppJs(errors: list[str]) -> None:
         "cy.stop()",
         "pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)",
         "textureOnViewport: true",
-        "spacingFactor: 2.20",
+        "spacingFactor: 1.35",
         "ringSizes",
         "ringCapacity = 8 + ringIndex * 4",
         "radius = 175 + ringIndex * 140",
         "#DCE5FF #7C9CFF #304A9A",
+        "focusCallTree",
+        "applyCallHierarchyStyles",
+        "getCallTreeRoots",
+        "ZOOM_LOD_BREADTHFIRST",
+        "call-root",
+        "call-depth-1",
+        "call-primary-edge",
     ):
         if token not in jsContent:
             errors.append(f"app.js missing required presentation behavior: {token}")
@@ -478,11 +485,11 @@ def checkCss(errors: list[str]) -> None:
         return
     css = cssFile.read_text(encoding="utf-8")
     requiredVars = [
-        "--bg-page: #090d14",
-        "--bg-panel: #101722",
-        "--text-primary: #e8ecf4",
-        "--color-module: #78a7ff",
-        "--color-api: #61d7c4",
+        "--bg-page: #070b12",
+        "--bg-panel: rgba(18, 27, 44, .72)",
+        "--text-primary: #f2f6ff",
+        "--color-module: #6ea4ff",
+        "--color-api: #4cd9c4",
     ]
     for var in requiredVars:
         if var not in css:

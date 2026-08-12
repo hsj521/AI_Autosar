@@ -38,6 +38,30 @@
 - 扩展更多 AUTOSAR Classic 服务层与 ECU 抽象模块。
 - 增加跨 AUTOSAR release 的可追溯差异记录。
 
+## 2.0.0-preview - 2026-08-12
+
+### Added
+
+- **Precision Glass 精密玻璃视觉升级**（`viewer/styles.css` 全量重写，纯 CSS，未触碰 app.js / 数据层）：
+  - 四层玻璃纵深：面板/浮层 blur 14–24px + 光晕描边 + 圆角令牌（6/10/16/24），替代纯边框分层
+  - 精密网格背景 + 区域光晕叠加五种布局模式；轨道环 46s 自转（独立 ::after 层）与核心光晕 4s 呼吸
+  - 统一动效令牌：三档时长（140/260/520ms）+ 三组缓动（ease-out / ease-in / spring），面板、按钮、开关、徽章微交互
+  - 语义色明度升级（模块 #6ea4ff / API #4cd9c4 / 概念 #ffc46e），节点/图例发光反馈
+  - 可读性：正文 15px、最小字号 10px、四级 ink 文字令牌；品牌切角仅保留 logo
+  - 升级前备份：`viewer/styles.css.bak-20260812`
+
+### Fixed
+
+- 全站 `border-radius` 缺失改为精密圆角系统；`backdrop-filter` 不支持时自动降级为实底（`--bg-panel-solid`）。
+- 焦点指示从 2px 实线改为发光外环，移动端断点与 reduced-motion 策略保持不变。
+- **调用瀑布（breadthfirst）可读性修复**（`viewer/app.js`，未触碰数据层/图引擎逻辑，备份 `app.js.bak-20260812`）：
+  - 根因：全图 fitAll 后 zoom 触底 20% → LOD 判定 overview → API 节点与调用边全被隐藏，标签 16px×20%≈3.2px 不可读
+  - 新增 `focusCallTree()`：切换调用瀑布时默认聚焦 roots（SWC/DCM/OS）+ 1 层调用子图 + 直接 EXPOSES API，实测 zoom 20%→53%、LOD overview→architecture、可见关系 38→42；F 键全图行为不变
+  - 新增 `applyCallHierarchyStyles()`：roots 白色发光环高亮（call-root）、按调用深度渐暗（call-depth-1/2/3）、roots 直接调用边金色加粗（call-primary-edge）
+  - LOD 阈值按布局差异化：breadthfirst 使用放宽阈值（overview 0.30 / architecture 0.55 / engineering 1.0），手动缩放 30%+ 仍保留调用细节
+  - breadthfirst 布局紧凑化：spacingFactor 2.20 → 1.35；模块标签 16→17px、API 标签 14→15px、标签背景加深，调用边 taxi 加粗 3.2px
+  - 验证：无头 Chrome 实测缩放/LOD/计数均达标，默认 orbit 视图无回归，engine-error 正常隐藏
+
 ## 0.1.0 - 2026-08-11
 
 ### Added
