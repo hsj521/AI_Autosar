@@ -32,6 +32,16 @@ Runtime Environment
 
 实现 VFB 到具体 ECU 的映射，为 SWC 提供位置透明的通信、模式、参数、IRV 和服务调用接口。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [Software Component (SWC)](../01_SWC/SWC.md) | VFB / port contract | Application | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_RTE.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Communication (Com)](../03_BSW/Communication/Com.md) | Signal / I-PDU mapping | Communication signal | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_RTE.pdf) |
+| outgoing -> | `DEPENDS_ON` | [NVRAM Manager (NvM)](../03_BSW/Memory/NvM.md) | NvData service access | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_NVRAMManager.pdf) |
+| outgoing -> | `DEPENDS_ON` | [I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md) | Project I/O service mapping | I/O | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+| <- incoming | `SCHEDULES_OR_ACTIVATES` | [AUTOSAR Operating System (OS)](../03_BSW/OS/AUTOSAR_OS.md) | Task / Event scheduling | Runtime scheduling | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_OS.pdf) |
+
 ## Upper Layer Dependency
 
 - [[SWC|Software Component (SWC)]] ([Software Component (SWC)](../01_SWC/SWC.md))
@@ -39,9 +49,8 @@ Runtime Environment
 ## Lower Layer Dependency
 
 - [[Com|Communication (Com)]] ([Communication (Com)](../03_BSW/Communication/Com.md))
-- [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](../03_BSW/OS/AUTOSAR_OS.md))
 - [[NvM|NVRAM Manager (NvM)]] ([NVRAM Manager (NvM)](../03_BSW/Memory/NvM.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 
 ## Configuration
 
@@ -85,9 +94,8 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ## Callee
 
 - [[Com|Communication (Com)]] ([Communication (Com)](../03_BSW/Communication/Com.md))
-- [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](../03_BSW/OS/AUTOSAR_OS.md))
 - [[NvM|NVRAM Manager (NvM)]] ([NVRAM Manager (NvM)](../03_BSW/Memory/NvM.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 
 ## Interrupt and Callback Flow
 
@@ -102,20 +110,19 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     rte["Runtime Environment (RTE)"]
-    swc["Software Component (SWC)"] --> rte
-    rte --> com["Communication (Com)"]
-    rte --> os["AUTOSAR Operating System (OS)"]
-    rte --> nvm["NVRAM Manager (NvM)"]
-    rte --> ecu_abstraction["ECU Abstraction Layer"]
+    swc["Software Component (SWC)"] -->|"DEPENDS_ON · VFB / port contract"| rte["Runtime Environment (RTE)"]
+    rte["Runtime Environment (RTE)"] -->|"DEPENDS_ON · Signal / I-PDU mapping"| com["Communication (Com)"]
+    rte["Runtime Environment (RTE)"] -->|"DEPENDS_ON · NvData service access"| nvm["NVRAM Manager (NvM)"]
+    rte["Runtime Environment (RTE)"] -->|"DEPENDS_ON · Project I/O service mapping"| iohwab["I/O Hardware Abstraction (IoHwAb)"]
+    os["AUTOSAR Operating System (OS)"] -->|"SCHEDULES_OR_ACTIVATES · Task / Event scheduling"| rte["Runtime Environment (RTE)"]
 ```
 
 ## Related Nodes
 
 - [[SWC|Software Component (SWC)]] ([Software Component (SWC)](../01_SWC/SWC.md))
 - [[Com|Communication (Com)]] ([Communication (Com)](../03_BSW/Communication/Com.md))
-- [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](../03_BSW/OS/AUTOSAR_OS.md))
 - [[NvM|NVRAM Manager (NvM)]] ([NVRAM Manager (NvM)](../03_BSW/Memory/NvM.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 
 ## Sources
 

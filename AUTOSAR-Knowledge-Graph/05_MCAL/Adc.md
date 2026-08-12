@@ -32,9 +32,16 @@ MCAL / I/O Drivers
 
 配置 ADC hardware unit、channel 和 group，执行软件/硬件触发转换，并将结果写入上层提供的缓冲区。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md) | Analog input mapping | I/O | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+| outgoing -> | `DEPENDS_ON` | [Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md) | ADC hardware access | I/O | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_ADCDriver.pdf) |
+
 ## Upper Layer Dependency
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 
 ## Lower Layer Dependency
@@ -82,7 +89,7 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 ## Caller
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 
 ## Callee
@@ -102,14 +109,13 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     adc["ADC Driver (Adc)"]
-    ecu_abstraction["ECU Abstraction Layer"] --> adc
-    cdd["Complex Device Driver (CDD)"] --> adc
-    adc --> hardware["Microcontroller Hardware"]
+    iohwab["I/O Hardware Abstraction (IoHwAb)"] -->|"DEPENDS_ON · Analog input mapping"| adc["ADC Driver (Adc)"]
+    adc["ADC Driver (Adc)"] -->|"DEPENDS_ON · ADC hardware access"| hardware["Microcontroller Hardware"]
 ```
 
 ## Related Nodes
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md))
 

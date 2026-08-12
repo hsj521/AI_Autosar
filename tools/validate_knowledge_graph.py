@@ -9,7 +9,13 @@ import re
 import sys
 from pathlib import Path
 
-from knowledge_graph_model import CONCEPTS, MODULES
+from knowledge_graph_model import (
+    ARCHITECTURE_PARTITION_IDS,
+    CONCEPTS,
+    MODULES,
+    PROJECT,
+    RELATIONSHIPS,
+)
 
 
 WORKSPACE = Path(__file__).resolve().parent.parent
@@ -119,6 +125,146 @@ def validateModules(errors: list[str]) -> None:
         for dependency in [*module["upper"], *module["lower"]]:
             if dependency not in knownIds:
                 errors.append(f"unknown dependency {dependency} in {module['id']}")
+        invalidLower = set(module["lower"]) & ARCHITECTURE_PARTITION_IDS
+        if invalidLower:
+            errors.append(
+                f"architecture partition used as lower dependency in {module['id']}: "
+                f"{sorted(invalidLower)}"
+            )
+
+    ioHwAb = next((module for module in MODULES if module["id"] == "iohwab"), None)
+    if ioHwAb is None:
+        errors.append("IoHwAb module missing from source model")
+    elif any(entry["classification"] != PROJECT for entry in ioHwAb["apis"]):
+        errors.append("IoHwAb APIs must remain project/vendor-specific generated APIs")
+
+    eth = next((module for module in MODULES if module["id"] == "eth"), None)
+    if eth and any(entry["symbol"] == "Eth_TxConfirmation" for entry in eth["apis"]):
+        errors.append(
+            "Eth_TxConfirmation must not be modeled as a fixed Ethernet Driver API; "
+            "use EthIf callback semantics"
+        )
+
+
+def validateRelationships(errors: list[str]) -> None:
+    knownIds = {entity["id"] for entity in [*MODULES, *CONCEPTS]}
+    allowedTypes = {
+        "DEPENDS_ON",
+        "SCHEDULES_OR_ACTIVATES",
+        "SPECIAL_ACCESS",
+        "CALLBACK_TO",
+    }
+    identities: set[tuple[str, str, str, str]] = set()
+    relationKeys: set[tuple[str, str, str]] = set()
+    for relation in RELATIONSHIPS:
+        identity = (
+            relation["source"],
+            relation["target"],
+            relation["type"],
+            relation["profile"],
+        )
+        if identity in identities:
+            errors.append(f"duplicate relationship in source model: {identity}")
+        identities.add(identity)
+        relationKeys.add(identity[:3])
+        if relation["source"] not in knownIds:
+            errors.append(f"unknown relationship source: {relation['source']}")
+        if relation["target"] not in knownIds:
+            errors.append(f"unknown relationship target: {relation['target']}")
+        if relation["type"] not in allowedTypes:
+            errors.append(f"unsupported architecture relationship type: {relation['type']}")
+        for field in ("label", "profile", "description", "evidence"):
+            if not relation[field].strip():
+                errors.append(f"empty {field} in relationship {identity}")
+        if (
+            relation["type"] == "DEPENDS_ON"
+            and relation["target"] in ARCHITECTURE_PARTITION_IDS
+        ):
+            errors.append(f"DEPENDS_ON targets architecture partition: {identity}")
+
+    required = {
+        ("swc", "rte", "DEPENDS_ON"),
+        ("rte", "com", "DEPENDS_ON"),
+        ("rte", "nvm", "DEPENDS_ON"),
+        ("com", "pdur", "DEPENDS_ON"),
+        ("dcm", "pdur", "DEPENDS_ON"),
+        ("pdur", "canif", "DEPENDS_ON"),
+        ("pdur", "cantp", "DEPENDS_ON"),
+        ("cantp", "canif", "DEPENDS_ON"),
+        ("canif", "can", "DEPENDS_ON"),
+        ("can", "hardware", "DEPENDS_ON"),
+        ("pdur", "soad", "DEPENDS_ON"),
+        ("soad", "tcpip", "DEPENDS_ON"),
+        ("tcpip", "ethif", "DEPENDS_ON"),
+        ("ethif", "eth", "DEPENDS_ON"),
+        ("eth", "hardware", "DEPENDS_ON"),
+        ("pdur", "linif", "DEPENDS_ON"),
+        ("linif", "lin", "DEPENDS_ON"),
+        ("lin", "hardware", "DEPENDS_ON"),
+        ("rte", "iohwab", "DEPENDS_ON"),
+        ("iohwab", "adc", "DEPENDS_ON"),
+        ("iohwab", "dio", "DEPENDS_ON"),
+        ("iohwab", "pwm", "DEPENDS_ON"),
+        ("iohwab", "gpt", "DEPENDS_ON"),
+        ("iohwab", "spi", "DEPENDS_ON"),
+        ("iohwab", "port", "DEPENDS_ON"),
+        ("adc", "hardware", "DEPENDS_ON"),
+        ("dio", "hardware", "DEPENDS_ON"),
+        ("pwm", "hardware", "DEPENDS_ON"),
+        ("gpt", "hardware", "DEPENDS_ON"),
+        ("spi", "hardware", "DEPENDS_ON"),
+        ("port", "hardware", "DEPENDS_ON"),
+        ("mcu", "hardware", "DEPENDS_ON"),
+        ("nvm", "memif", "DEPENDS_ON"),
+        ("memif", "fee", "DEPENDS_ON"),
+        ("fee", "fls", "DEPENDS_ON"),
+        ("fls", "hardware", "DEPENDS_ON"),
+        ("dcm", "dem", "DEPENDS_ON"),
+        ("dem", "nvm", "DEPENDS_ON"),
+        ("os", "rte", "SCHEDULES_OR_ACTIVATES"),
+        ("cdd", "spi", "SPECIAL_ACCESS"),
+        ("cdd", "fls", "SPECIAL_ACCESS"),
+        ("cdd", "hardware", "SPECIAL_ACCESS"),
+        ("can", "canif", "CALLBACK_TO"),
+        ("lin", "linif", "CALLBACK_TO"),
+        ("eth", "ethif", "CALLBACK_TO"),
+        ("fls", "fee", "CALLBACK_TO"),
+    }
+    missing = required - relationKeys
+    if missing:
+        errors.append(f"required architecture relationships missing: {sorted(missing)}")
+
+    forbidden = {
+        ("com", "cantp", "DEPENDS_ON"),
+        ("nvm", "pdur", "DEPENDS_ON"),
+        ("memif", "linif", "DEPENDS_ON"),
+        ("fee", "memif", "DEPENDS_ON"),
+        ("dcm", "nvm", "DEPENDS_ON"),
+        ("rte", "os", "DEPENDS_ON"),
+    }
+    presentForbidden = forbidden & relationKeys
+    if presentForbidden:
+        errors.append(f"forbidden architecture relationships present: {sorted(presentForbidden)}")
+
+    expectedMetadata = {
+        ("pdur", "canif", "DEPENDS_ON"): ("IF route / signal I-PDU", "CAN signal"),
+        ("pdur", "cantp", "DEPENDS_ON"): ("TP route / diagnostic N-SDU", "CAN diagnostic"),
+        ("os", "rte", "SCHEDULES_OR_ACTIVATES"): ("Task / Event scheduling", "Runtime scheduling"),
+        ("cdd", "spi", "SPECIAL_ACCESS"): ("CDD exceptional direct access", "Project/Vendor specific"),
+        ("cdd", "fls", "SPECIAL_ACCESS"): ("CDD exceptional direct access", "Project/Vendor specific"),
+        ("cdd", "hardware", "SPECIAL_ACCESS"): ("CDD exceptional direct access", "Project/Vendor specific"),
+    }
+    byKey = {
+        (relation["source"], relation["target"], relation["type"]): relation
+        for relation in RELATIONSHIPS
+    }
+    for key, (label, profile) in expectedMetadata.items():
+        relation = byKey.get(key)
+        if relation and (relation["label"], relation["profile"]) != (label, profile):
+            errors.append(
+                f"architecture relationship metadata mismatch for {key}: "
+                f"{relation['label']!r}, {relation['profile']!r}"
+            )
 
 
 def readCsv(path: Path) -> list[dict[str, str]]:
@@ -144,6 +290,12 @@ def validateGraphExport(errors: list[str]) -> tuple[int, int]:
             errors.append(f"edge target missing: {row[':END_ID(Entity)']}")
         if not row[":TYPE"]:
             errors.append("empty relationship type in edges.csv")
+        for field in ("label", "profile", "description", "evidence"):
+            if not row.get(field, "").strip():
+                errors.append(
+                    f"empty {field} in exported edge: "
+                    f"{row[':START_ID(Entity)']} -> {row[':END_ID(Entity)']}"
+                )
     expectedModuleNodes = {f"module:{module['id']}" for module in MODULES}
     missingModules = expectedModuleNodes - nodeIds
     if missingModules:
@@ -212,6 +364,7 @@ def main() -> int:
         return 1
     errors: list[str] = []
     validateModules(errors)
+    validateRelationships(errors)
     wikiLinks, markdownLinks = validateMarkdown(errors)
     nodeCount, edgeCount = validateGraphExport(errors)
     apiCount = validateApiTable(errors)

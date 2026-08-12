@@ -31,9 +31,16 @@ MCAL / I/O Drivers
 
 以 channel、port 和 channel group 访问数字输入输出电平；配置通常是静态映射，Dio 没有标准 Init API。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md) | Digital I/O mapping | I/O | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+| outgoing -> | `DEPENDS_ON` | [Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md) | GPIO hardware access | I/O | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DIODriver.pdf) |
+
 ## Upper Layer Dependency
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 
 ## Lower Layer Dependency
@@ -77,7 +84,7 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 ## Caller
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 
 ## Callee
@@ -97,14 +104,13 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     dio["DIO Driver (Dio)"]
-    ecu_abstraction["ECU Abstraction Layer"] --> dio
-    cdd["Complex Device Driver (CDD)"] --> dio
-    dio --> hardware["Microcontroller Hardware"]
+    iohwab["I/O Hardware Abstraction (IoHwAb)"] -->|"DEPENDS_ON · Digital I/O mapping"| dio["DIO Driver (Dio)"]
+    dio["DIO Driver (Dio)"] -->|"DEPENDS_ON · GPIO hardware access"| hardware["Microcontroller Hardware"]
 ```
 
 ## Related Nodes
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md))
 

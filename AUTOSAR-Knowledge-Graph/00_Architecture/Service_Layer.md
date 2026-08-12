@@ -26,7 +26,6 @@ summary: "提供系统、通信、存储、诊断和其他基础服务。"
 ## Connected Modules
 
 - [[Mcu|MCU Driver (Mcu)]] ([MCU Driver (Mcu)](../05_MCAL/Mcu.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
 
 ## Boundary
 

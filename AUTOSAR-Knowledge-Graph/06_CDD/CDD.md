@@ -31,15 +31,23 @@ Complex Drivers
 
 承载无法由标准 BSW/MCAL 表达的高时序、特殊硬件或迁移驱动逻辑；可跨层访问，但必须显式管理安全、并发和可移植性边界。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| outgoing -> | `SPECIAL_ACCESS` | [SPI Handler/Driver (Spi)](../05_MCAL/Spi.md) | CDD exceptional direct access | Project/Vendor specific | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+| outgoing -> | `SPECIAL_ACCESS` | [Flash Driver (Fls)](../03_BSW/Memory/Fls.md) | CDD exceptional direct access | Project/Vendor specific | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+| outgoing -> | `SPECIAL_ACCESS` | [Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md) | CDD exceptional direct access | Project/Vendor specific | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+
 ## Upper Layer Dependency
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../02_RTE/RTE.md))
 - [[Application_Software|Application Software]] ([Application Software](../00_Architecture/Application_Software.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
 
 ## Lower Layer Dependency
 
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../00_Architecture/MCAL_Layer.md))
+- [[Spi|SPI Handler/Driver (Spi)]] ([SPI Handler/Driver (Spi)](../05_MCAL/Spi.md))
+- [[Fls|Flash Driver (Fls)]] ([Flash Driver (Fls)](../03_BSW/Memory/Fls.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md))
 
 ## Configuration
@@ -71,11 +79,11 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../02_RTE/RTE.md))
 - [[Application_Software|Application Software]] ([Application Software](../00_Architecture/Application_Software.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
 
 ## Callee
 
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../00_Architecture/MCAL_Layer.md))
+- [[Spi|SPI Handler/Driver (Spi)]] ([SPI Handler/Driver (Spi)](../05_MCAL/Spi.md))
+- [[Fls|Flash Driver (Fls)]] ([Flash Driver (Fls)](../03_BSW/Memory/Fls.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md))
 
 ## Interrupt and Callback Flow
@@ -91,19 +99,17 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     cdd["Complex Device Driver (CDD)"]
-    rte["Runtime Environment (RTE)"] --> cdd
-    application["Application Software"] --> cdd
-    ecu_abstraction["ECU Abstraction Layer"] --> cdd
-    cdd --> mcal_layer["Microcontroller Abstraction Layer"]
-    cdd --> hardware["Microcontroller Hardware"]
+    cdd["Complex Device Driver (CDD)"] -.->|"SPECIAL_ACCESS · CDD exceptional direct access"| spi["SPI Handler/Driver (Spi)"]
+    cdd["Complex Device Driver (CDD)"] -.->|"SPECIAL_ACCESS · CDD exceptional direct access"| fls["Flash Driver (Fls)"]
+    cdd["Complex Device Driver (CDD)"] -.->|"SPECIAL_ACCESS · CDD exceptional direct access"| hardware["Microcontroller Hardware"]
 ```
 
 ## Related Nodes
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../02_RTE/RTE.md))
 - [[Application_Software|Application Software]] ([Application Software](../00_Architecture/Application_Software.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../00_Architecture/MCAL_Layer.md))
+- [[Spi|SPI Handler/Driver (Spi)]] ([SPI Handler/Driver (Spi)](../05_MCAL/Spi.md))
+- [[Fls|Flash Driver (Fls)]] ([Flash Driver (Fls)](../03_BSW/Memory/Fls.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md))
 
 ## Sources

@@ -32,9 +32,16 @@ MCAL / I/O Drivers
 
 提供一次性/连续通用定时器、elapsed/remaining time、notification 和 wakeup 服务。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md) | Timer service mapping | I/O | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+| outgoing -> | `DEPENDS_ON` | [Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md) | Timer hardware access | I/O | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_GPTDriver.pdf) |
+
 ## Upper Layer Dependency
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](../03_BSW/OS/AUTOSAR_OS.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 
@@ -84,7 +91,7 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 ## Caller
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](../03_BSW/OS/AUTOSAR_OS.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 
@@ -105,15 +112,13 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     gpt["GPT Driver (Gpt)"]
-    ecu_abstraction["ECU Abstraction Layer"] --> gpt
-    os["AUTOSAR Operating System (OS)"] --> gpt
-    cdd["Complex Device Driver (CDD)"] --> gpt
-    gpt --> hardware["Microcontroller Hardware"]
+    iohwab["I/O Hardware Abstraction (IoHwAb)"] -->|"DEPENDS_ON · Timer service mapping"| gpt["GPT Driver (Gpt)"]
+    gpt["GPT Driver (Gpt)"] -->|"DEPENDS_ON · Timer hardware access"| hardware["Microcontroller Hardware"]
 ```
 
 ## Related Nodes
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](../03_BSW/OS/AUTOSAR_OS.md))
 - [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md))

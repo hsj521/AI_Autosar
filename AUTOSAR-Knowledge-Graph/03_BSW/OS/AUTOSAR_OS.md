@@ -31,6 +31,12 @@ BSW / System Services
 
 提供静态配置、优先级调度、任务、ISR、事件、资源、计数器、Alarm、ScheduleTable 及保护机制。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| outgoing -> | `SCHEDULES_OR_ACTIVATES` | [Runtime Environment (RTE)](../../02_RTE/RTE.md) | Task / Event scheduling | Runtime scheduling | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_OS.pdf) |
+
 ## Upper Layer Dependency
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../../02_RTE/RTE.md))
@@ -38,8 +44,7 @@ BSW / System Services
 
 ## Lower Layer Dependency
 
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
-- [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../../00_Architecture/Microcontroller_Hardware.md))
+- 无。
 
 ## Configuration
 
@@ -91,8 +96,7 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 ## Callee
 
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
-- [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../../00_Architecture/Microcontroller_Hardware.md))
+- 无。
 
 ## Interrupt and Callback Flow
 
@@ -108,18 +112,13 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     os["AUTOSAR Operating System (OS)"]
-    rte["Runtime Environment (RTE)"] --> os
-    application["Application Software"] --> os
-    os --> mcal_layer["Microcontroller Abstraction Layer"]
-    os --> hardware["Microcontroller Hardware"]
+    os["AUTOSAR Operating System (OS)"] -->|"SCHEDULES_OR_ACTIVATES · Task / Event scheduling"| rte["Runtime Environment (RTE)"]
 ```
 
 ## Related Nodes
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../../02_RTE/RTE.md))
 - [[Application_Software|Application Software]] ([Application Software](../../00_Architecture/Application_Software.md))
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
-- [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../../00_Architecture/Microcontroller_Hardware.md))
 
 ## Sources
 

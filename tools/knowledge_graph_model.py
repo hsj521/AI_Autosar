@@ -8,6 +8,7 @@ from typing import Any
 STD = "Standard AUTOSAR API"
 GEN = "AUTOSAR-generated API pattern"
 CBK = "Configured callback/API"
+PROJECT = "Project/Vendor-specific generated API"
 
 AUTOSAR_BASE = "https://www.autosar.org/fileadmin/standards/R22-11/CP/"
 
@@ -50,7 +51,11 @@ SOURCES = {
     "canif": spec("AUTOSAR_SWS_CANInterface.pdf"),
     "cantp": spec("AUTOSAR_SWS_CANTransportLayer.pdf"),
     "linif": spec("AUTOSAR_SWS_LINInterface.pdf"),
+    "lin": spec("AUTOSAR_SWS_LINDriver.pdf"),
     "ethif": spec("AUTOSAR_SWS_EthernetInterface.pdf"),
+    "soad": spec("AUTOSAR_SWS_SocketAdaptor.pdf"),
+    "tcpip": spec("AUTOSAR_SWS_TcpIp.pdf"),
+    "eth": spec("AUTOSAR_SWS_EthernetDriver.pdf"),
     "dcm": spec("AUTOSAR_SWS_DiagnosticCommunicationManager.pdf"),
     "dem": spec("AUTOSAR_SWS_DiagnosticEventManager.pdf"),
     "nvm": spec("AUTOSAR_SWS_NVRAMManager.pdf"),
@@ -100,6 +105,27 @@ def module(
         "apis": apis,
         "callbackFlow": callbackFlow,
         "sources": [SOURCES[key] for key in sourceKeys],
+    }
+
+
+def relationship(
+    source: str,
+    target: str,
+    relationType: str,
+    label: str,
+    profile: str,
+    evidenceKey: str,
+    description: str,
+) -> dict[str, str]:
+    """Create an explicit architecture relation with display and audit metadata."""
+    return {
+        "source": source,
+        "target": target,
+        "type": relationType,
+        "label": label,
+        "profile": profile,
+        "evidence": SOURCES[evidenceKey],
+        "description": description,
     }
 
 
@@ -156,7 +182,7 @@ MODULES = [
         "Runtime Environment",
         "实现 VFB 到具体 ECU 的映射，为 SWC 提供位置透明的通信、模式、参数、IRV 和服务调用接口。",
         ["swc"],
-        ["com", "os", "nvm", "ecu-abstraction"],
+        ["com", "nvm", "iohwab"],
         [
             "System/ECU Extract 与 System Mapping",
             "SwcInternalBehavior、Runnable Event 与 Data Mapping",
@@ -266,7 +292,7 @@ MODULES = [
         "BSW / Communication Services",
         "按静态路由表在上层通信模块与通信接口/传输协议之间转发 I-PDU，不解释信号语义。",
         ["com", "dcm"],
-        ["canif", "cantp", "linif", "ethif"],
+        ["canif", "cantp", "linif", "soad"],
         [
             "PduRRoutingTable 与 PduRRoutingPath",
             "PduRRoutingPathGroup",
@@ -385,7 +411,7 @@ MODULES += [
         "BSW / Communication Hardware Abstraction",
         "向上提供 LIN 帧和调度表服务，向下协调 LIN Driver 与可选 LIN Transceiver Driver。",
         ["pdur"],
-        ["mcal-layer"],
+        ["lin"],
         [
             "LinIfGlobalConfig / LinIfChannel",
             "LinIfScheduleTable、LinIfEntry、LinIfFrame",
@@ -444,8 +470,8 @@ MODULES += [
         ["EthIf", "Ethernet Interface"],
         "BSW / Communication Hardware Abstraction",
         "统一抽象 Ethernet Controller、Transceiver 与 Switch，为 EthSM、TcpIp 和上层 PDU 用户提供帧收发与链路管理。",
-        ["pdur"],
-        ["mcal-layer"],
+        ["tcpip"],
+        ["eth"],
         [
             "EthIfConfig / EthIfController",
             "EthIfFrameOwnerConfig 与 EtherType owner 映射",
@@ -501,7 +527,7 @@ MODULES += [
         "BSW / Diagnostic Services",
         "终止诊断协议传输，解析 UDS/OBD 请求，管理会话、安全等级和服务分发，并通过应用回调或 Dem 执行服务。",
         ["application"],
-        ["pdur", "dem", "nvm"],
+        ["pdur", "dem"],
         [
             "DcmConfigSet / DcmGeneral",
             "DcmDsl：协议、连接和 Rx/Tx PDU",
@@ -604,7 +630,7 @@ MODULES += [
         ["Adc", "ADC Driver", "ADC MCAL"],
         "MCAL / I/O Drivers",
         "配置 ADC hardware unit、channel 和 group，执行软件/硬件触发转换，并将结果写入上层提供的缓冲区。",
-        ["ecu-abstraction", "cdd"],
+        ["iohwab", "cdd"],
         ["hardware"],
         [
             "AdcConfigSet / AdcHwUnit / AdcGroup / AdcChannel",
@@ -662,7 +688,7 @@ MODULES += [
         ["Pwm", "PWM Driver", "PWM MCAL"],
         "MCAL / I/O Drivers",
         "配置 PWM channel 的周期、占空比、极性和 idle state，并可在边沿事件上通知上层。",
-        ["ecu-abstraction", "cdd"],
+        ["iohwab", "cdd"],
         ["hardware"],
         [
             "PwmChannelConfigSet / PwmChannel",
@@ -716,7 +742,7 @@ MODULES += [
         ["Mcu", "MCU Driver", "MCU MCAL"],
         "MCAL / Microcontroller Drivers",
         "管理 MCU 时钟、PLL、RAM section、复位原因、软件复位和低功耗 mode，是多数 MCAL 初始化的前置依赖。",
-        ["service-layer", "ecu-abstraction"],
+        ["service-layer"],
         ["hardware"],
         [
             "McuModuleConfiguration",
@@ -766,7 +792,7 @@ MODULES += [
         ["Gpt", "GPT Driver", "GPT MCAL"],
         "MCAL / I/O Drivers",
         "提供一次性/连续通用定时器、elapsed/remaining time、notification 和 wakeup 服务。",
-        ["ecu-abstraction", "os", "cdd"],
+        ["iohwab", "os", "cdd"],
         ["hardware"],
         [
             "GptChannelConfigSet / GptChannelConfiguration",
@@ -825,8 +851,8 @@ MODULES += [
         ["CDD", "Complex Device Driver"],
         "Complex Drivers",
         "承载无法由标准 BSW/MCAL 表达的高时序、特殊硬件或迁移驱动逻辑；可跨层访问，但必须显式管理安全、并发和可移植性边界。",
-        ["rte", "application", "ecu-abstraction"],
-        ["mcal-layer", "hardware"],
+        ["rte", "application"],
+        ["spi", "fls", "hardware"],
         [
             "CDD 没有统一 AUTOSAR ECUC schema；使用 vendor/project module definition",
             "必须记录寄存器/中断所有权、内存段、task/ISR 映射和 RTE port contract",
@@ -928,6 +954,13 @@ CONCEPTS = [
         "summary": "提供系统、通信、存储、诊断和其他基础服务。",
     },
     {
+        "id": "ecu-abstraction",
+        "title": "ECU Abstraction Layer",
+        "path": "04_ECU_Abstraction/ECU_Abstraction.md",
+        "layer": "BSW / ECU Abstraction Layer",
+        "summary": "架构分区：承载 I/O、通信、内存等具体硬件抽象模块，不作为普通运行依赖目标。",
+    },
+    {
         "id": "mcal-layer",
         "title": "Microcontroller Abstraction Layer",
         "path": "00_Architecture/MCAL_Layer.md",
@@ -993,7 +1026,7 @@ CALL_CHAINS = {
     ],
     "spi_async": [
         "Rte_Call_<port>_<operation>",
-        "ECU Abstraction service",
+        "IoHwAb project service",
         "Spi_SetupEB",
         "Spi_AsyncTransmit",
         "SPI interrupt/poll",
@@ -1003,38 +1036,6 @@ CALL_CHAINS = {
 }
 
 MODULES += [
-    module(
-        "ecu-abstraction",
-        "ECU Abstraction Layer",
-        "04_ECU_Abstraction/ECU_Abstraction.md",
-        ["ECU Abstraction", "ECU Abstraction Layer"],
-        "BSW / ECU Abstraction Layer",
-        "统一板级外设、外部器件和通信/存储硬件差异，使上层服务不依赖 MCU 管脚、控制器实例或外部芯片。",
-        ["rte", "service-layer"],
-        ["mcal-layer", "cdd"],
-        [
-            "IoHwAb/设备抽象的 channel-to-device 映射",
-            "通信硬件抽象的 controller/PDU 映射",
-            "内存硬件抽象的 logical block/device 映射",
-            "具体模块配置由相应 ECUC 规范定义，不存在单一 ECU Abstraction 配置对象",
-        ],
-        [
-            "先完成 Mcu/Port 及依赖 MCAL 初始化",
-            "再初始化板级设备抽象与通信/内存硬件抽象",
-            "最后开放上层服务和 RTE 端口",
-        ],
-        [
-            "上层请求映射为目标 MCAL channel/controller/device",
-            "中断和完成通知由 MCAL 回调到相应抽象模块",
-            "抽象层转换状态、错误和单位后返回上层",
-        ],
-        [],
-        [
-            "Hardware IRQ -> MCAL -> ECU Abstraction callback -> service/RTE",
-            "IoHwAb/设备抽象可用 client-server 端口向 SWC 暴露服务",
-        ],
-        ["classic"],
-    ),
     module(
         "can",
         "CAN Driver (Can)",
@@ -1096,7 +1097,7 @@ MODULES += [
         ["Dio", "DIO Driver"],
         "MCAL / I/O Drivers",
         "以 channel、port 和 channel group 访问数字输入输出电平；配置通常是静态映射，Dio 没有标准 Init API。",
-        ["ecu-abstraction", "cdd"],
+        ["iohwab", "cdd"],
         ["hardware"],
         [
             "DioConfig / DioPort / DioChannel",
@@ -1144,7 +1145,7 @@ MODULES += [
         ["Port", "Port Driver"],
         "MCAL / I/O Drivers",
         "初始化和受控修改 MCU pin 的方向、复用模式及电气属性，为其他 MCAL 和板级外设建立正确管脚路由。",
-        ["ecu-abstraction", "mcal-layer"],
+        ["iohwab"],
         ["hardware"],
         [
             "PortConfigSet / PortContainer / PortPin",
@@ -1188,7 +1189,7 @@ MODULES += [
         ["Spi", "SPI Handler/Driver", "SPI MCAL"],
         "MCAL / I/O Drivers",
         "将 channel、job 和 sequence 映射到 SPI hardware unit 与 external device，支持同步/异步传输和 IB/EB 缓冲。",
-        ["ecu-abstraction", "cdd"],
+        ["iohwab", "cdd"],
         ["hardware"],
         [
             "SpiDriver / SpiChannel / SpiJob / SpiSequence",
@@ -1250,7 +1251,7 @@ MODULES += [
         ["NvM", "NVRAM Manager"],
         "BSW / Memory Services",
         "以逻辑 Block 管理 RAM/NV/ROM 数据、冗余、CRC、默认值和异步作业，对应用及其他 BSW 隐藏底层存储设备。",
-        ["rte", "dem", "dcm"],
+        ["rte", "dem"],
         ["memif"],
         [
             "NvMBlockDescriptor：block type、length、management type",
@@ -1447,7 +1448,7 @@ MODULES += [
         "BSW / System Services",
         "提供静态配置、优先级调度、任务、ISR、事件、资源、计数器、Alarm、ScheduleTable 及保护机制。",
         ["rte", "application"],
-        ["mcal-layer", "hardware"],
+        [],
         [
             "OsOS、OsApplication 与 core/partition",
             "OsTask、OsISR、OsResource",
@@ -1496,4 +1497,289 @@ MODULES += [
         ],
         ["os"],
     ),
+]
+
+MODULES += [
+    module(
+        "soad",
+        "Socket Adaptor (SoAd)",
+        "03_BSW/Communication/SoAd.md",
+        ["SoAd", "Socket Adaptor"],
+        "BSW / Communication Services",
+        "把 PDU Router 等上层的 IF/TP PDU 映射到 TCP/UDP socket connection，并管理 socket connection 状态与 PDU header。",
+        ["pdur"],
+        ["tcpip"],
+        [
+            "SoAdSocketConnectionGroup / SoAdSocketConnection",
+            "SoAdPduRoute / SoAdSocketRoute",
+            "TCP/UDP protocol、local/remote address 与 PDU header",
+            "上层 PDU 与 socket connection 的静态映射",
+        ],
+        [
+            "TcpIp 与网络地址配置可用后调用 SoAd_Init()",
+            "按配置建立或等待 TCP/UDP socket connection",
+            "周期调度 SoAd_MainFunction() 推进连接和超时状态",
+        ],
+        [
+            "发送：PduR -> SoAd_IfTransmit()/SoAd_TpTransmit() -> TcpIp",
+            "接收：TcpIp callback -> SoAd route -> PduR generated callback",
+            "连接状态通过 SoAd_TcpIpEvent() 与模式通知传播",
+        ],
+        apiGroup(
+            [
+                "SoAd_Init",
+                "SoAd_IfTransmit",
+                "SoAd_TpTransmit",
+                "SoAd_OpenSoCon",
+                "SoAd_CloseSoCon",
+                "SoAd_MainFunction",
+                "SoAd_RxIndication",
+                "SoAd_TxConfirmation",
+                "SoAd_TcpIpEvent",
+            ],
+            STD,
+            "PduR/TcpIp/BSW Scheduler",
+            "SoAd",
+            "固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。",
+        ),
+        [
+            "TcpIp receive/event callback -> SoAd route/state machine",
+            "SoAd -> generated PduR callback -> upper PDU user",
+        ],
+        ["soad", "tcpip"],
+    ),
+    module(
+        "tcpip",
+        "TCP/IP Stack (TcpIp)",
+        "03_BSW/Communication/TcpIp.md",
+        ["TcpIp", "TCP/IP Stack"],
+        "BSW / Communication Services",
+        "向 SoAd 提供 TCP、UDP、IP 和地址管理服务，并通过 EthIf 发送和接收 Ethernet frame。",
+        ["soad"],
+        ["ethif"],
+        [
+            "TcpIpCtrl / TcpIpLocalAddr / TcpIpStaticIpAddressConfig",
+            "socket owner 与 upper-layer callback 映射",
+            "IPv4/IPv6、TCP/UDP、ARP/NDP 与 DHCP 配置",
+            "EthIf controller 到 TcpIp controller 的映射",
+        ],
+        [
+            "EthIf controller 与地址资源可用后调用 TcpIp_Init()",
+            "由状态管理请求 ONLINE/OFFLINE/ONHOLD",
+            "周期调度 TcpIp_MainFunction() 推进协议状态机",
+        ],
+        [
+            "SoAd 申请 socket、bind、connect 并提交 TCP/UDP 数据",
+            "TcpIp 将 IP packet 交给 EthIf 发送",
+            "EthIf 接收 frame 后回调 TcpIp，再通知对应 socket owner",
+        ],
+        apiGroup(
+            [
+                "TcpIp_Init",
+                "TcpIp_GetSocket",
+                "TcpIp_Bind",
+                "TcpIp_TcpConnect",
+                "TcpIp_TcpTransmit",
+                "TcpIp_UdpTransmit",
+                "TcpIp_MainFunction",
+            ],
+            STD,
+            "SoAd/状态管理/BSW Scheduler",
+            "TcpIp",
+            "TCP/IP socket 与周期处理接口；可用协议能力由配置决定。",
+        ),
+        [
+            "EthIf_RxIndication -> TcpIp frame processing -> SoAd_RxIndication",
+            "TCP ACK/socket event -> SoAd_TxConfirmation/SoAd_TcpIpEvent",
+        ],
+        ["tcpip", "ethif"],
+    ),
+    module(
+        "lin",
+        "LIN Driver (Lin)",
+        "05_MCAL/Lin.md",
+        ["Lin", "LIN Driver", "LIN MCAL"],
+        "MCAL / Communication Drivers",
+        "直接控制 LIN hardware channel，为 LinIf 提供帧发送、睡眠、唤醒和状态查询服务。",
+        ["linif"],
+        ["hardware"],
+        [
+            "LinGlobalConfig / LinChannel",
+            "baudrate、clock source、channel hardware unit",
+            "interrupt/polling 与 wakeup 配置",
+            "LinIf channel 到 LIN Driver channel 的映射",
+        ],
+        [
+            "Mcu clock 与 Port pin mux 完成后调用 Lin_Init()",
+            "LinIf_InitChannel() 随后开放 LIN 调度路径",
+        ],
+        [
+            "LinIf -> Lin_SendFrame() 启动 header/response 传输",
+            "Lin_GetStatus() 返回 frame 完成状态和接收数据",
+            "睡眠与唤醒操作直接控制 LIN hardware channel",
+        ],
+        apiGroup(
+            [
+                "Lin_Init",
+                "Lin_SendFrame",
+                "Lin_GetStatus",
+                "Lin_GoToSleep",
+                "Lin_Wakeup",
+                "Lin_CheckWakeup",
+            ],
+            STD,
+            "LinIf",
+            "Lin Driver/LIN hardware",
+            "LIN Driver 是 MCAL 模块，唯一标准上层是 LinIf。",
+        ),
+        [
+            "LIN interrupt/poll -> Lin_GetStatus -> LinIf_HeaderIndication/RxIndication/TxConfirmation",
+        ],
+        ["lin", "linif"],
+    ),
+    module(
+        "eth",
+        "Ethernet Driver (Eth)",
+        "05_MCAL/Eth.md",
+        ["Eth", "Ethernet Driver", "Ethernet MCAL"],
+        "MCAL / Communication Drivers",
+        "直接控制 Ethernet controller、DMA descriptor 和 frame buffer，为 EthIf 提供统一的控制器与帧收发 API。",
+        ["ethif"],
+        ["hardware"],
+        [
+            "EthConfigSet / EthCtrlConfig",
+            "controller、buffer、descriptor 与 processing mode",
+            "MAC address、VLAN/time stamping capability",
+            "EthIf controller 到 Ethernet Driver controller 的映射",
+        ],
+        [
+            "Mcu/Port 共享资源准备后调用 Eth_Init()",
+            "EthIf_Init() 建立上层 controller 与 frame owner 映射",
+            "EthIf 请求 controller ACTIVE 后开放收发",
+        ],
+        [
+            "EthIf -> Eth_ProvideTxBuffer()/Eth_Transmit()",
+            "Eth_Receive()/Eth_MainFunction 推进接收轮询",
+            "完成和状态变化通过 EthIf 回调上报",
+        ],
+        apiGroup(
+            [
+                "Eth_Init",
+                "Eth_SetControllerMode",
+                "Eth_GetControllerMode",
+                "Eth_ProvideTxBuffer",
+                "Eth_Transmit",
+                "Eth_Receive",
+                "Eth_GetPhysAddr",
+                "Eth_MainFunction",
+            ],
+            STD,
+            "EthIf/BSW Scheduler",
+            "Eth Driver/Ethernet controller",
+            "Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。",
+        ),
+        [
+            "Ethernet IRQ/poll -> Eth_Receive -> EthIf_RxIndication/EthIf_TxConfirmation",
+        ],
+        ["eth", "ethif"],
+    ),
+    module(
+        "iohwab",
+        "I/O Hardware Abstraction (IoHwAb)",
+        "04_ECU_Abstraction/IoHwAb.md",
+        ["IoHwAb", "I/O Hardware Abstraction"],
+        "BSW / I/O Hardware Abstraction",
+        "项目或厂商集成层：把 RTE 端口服务映射为具体 Adc/Dio/Pwm/Gpt/Spi/Port channel，统一物理量、诊断和完成通知。",
+        ["rte"],
+        ["adc", "dio", "pwm", "gpt", "spi", "port"],
+        [
+            "RTE port/service 到 IoHwAb operation 的项目级映射",
+            "逻辑 signal/device 到 MCAL channel/group/sequence 的映射",
+            "缩放、单位、合理性检查与诊断策略",
+            "资源、通知和并发所有权必须由项目集成文档定义",
+        ],
+        [
+            "依赖的 Mcu/Port 与目标 MCAL driver 初始化完成",
+            "项目初始化逻辑建立 channel 和设备状态",
+            "RTE 端口在 IoHwAb 可用后开放",
+        ],
+        [
+            "SWC -> RTE Client-Server/Sender-Receiver -> IoHwAb project API",
+            "IoHwAb -> 具体 MCAL API -> hardware",
+            "MCAL configured callback -> IoHwAb -> RTE/SWC completion",
+        ],
+        apiGroup(
+            [
+                "IoHwAb_Read_<signal>",
+                "IoHwAb_Write_<signal>",
+                "IoHwAb_Call_<operation>",
+            ],
+            PROJECT,
+            "RTE/SWC",
+            "Project/Vendor IoHwAb",
+            "示例仅表达生成式项目接口形态，不是 AUTOSAR 固定标准符号。",
+        ),
+        [
+            "MCAL configured notification -> IoHwAb project callback -> RTE event",
+        ],
+        ["classic", "rte"],
+    ),
+]
+
+
+ARCHITECTURE_PARTITION_IDS = {
+    "application",
+    "service-layer",
+    "ecu-abstraction",
+    "mcal-layer",
+}
+
+
+RELATIONSHIPS = [
+    relationship("swc", "rte", "DEPENDS_ON", "VFB / port contract", "Application", "rte", "SWC 仅通过 RTE 合同访问通信和 BSW 服务。"),
+    relationship("rte", "com", "DEPENDS_ON", "Signal / I-PDU mapping", "Communication signal", "rte", "跨 ECU Sender/Receiver 数据由 RTE 映射到 Com。"),
+    relationship("rte", "nvm", "DEPENDS_ON", "NvData service access", "Storage", "nvm", "RTE 通过 NvData 服务访问 NvM block。"),
+    relationship("rte", "iohwab", "DEPENDS_ON", "Project I/O service mapping", "I/O", "classic", "RTE 端口映射到项目或厂商定义的 IoHwAb 服务。"),
+    relationship("com", "pdur", "DEPENDS_ON", "I-PDU signal routing", "Signal I-PDU", "com", "Com 将已打包 I-PDU 交给 PduR，不直接依赖 CanTp。"),
+    relationship("dcm", "pdur", "DEPENDS_ON", "Diagnostic request / response", "Diagnostic TP", "dcm", "Dcm 的诊断 N-SDU 通过 PduR 连接传输协议。"),
+    relationship("dcm", "dem", "DEPENDS_ON", "DTC query / clear", "Diagnostics", "dcm", "Dcm 通过 Dem 查询和清除 DTC。"),
+    relationship("dem", "nvm", "DEPENDS_ON", "Event memory persistence", "Diagnostics storage", "dem", "Dem 的事件内存持久化统一经 NvM 表达。"),
+    relationship("pdur", "canif", "DEPENDS_ON", "IF route / signal I-PDU", "CAN signal", "pdur", "普通 CAN I-PDU 的接口路由，不经过 CanTp。"),
+    relationship("pdur", "cantp", "DEPENDS_ON", "TP route / diagnostic N-SDU", "CAN diagnostic", "pdur", "诊断长报文使用 CanTp 的 TP 路由。"),
+    relationship("cantp", "canif", "DEPENDS_ON", "CAN N-PDU transport", "CAN diagnostic", "cantp", "CanTp 使用 CanIf 收发分段后的 CAN N-PDU。"),
+    relationship("canif", "can", "DEPENDS_ON", "CAN L-PDU / controller", "CAN", "canif", "CanIf 抽象具体 CAN Driver。"),
+    relationship("can", "hardware", "DEPENDS_ON", "CAN controller access", "CAN", "can", "CAN Driver 是 CAN controller 的硬件访问终点。"),
+    relationship("pdur", "linif", "DEPENDS_ON", "IF route / LIN I-PDU", "LIN signal", "pdur", "LIN I-PDU 经 PduR 到 LinIf。"),
+    relationship("linif", "lin", "DEPENDS_ON", "LIN frame / channel", "LIN", "linif", "LinIf 的唯一标准 LIN hardware 下层是 LIN Driver。"),
+    relationship("lin", "hardware", "DEPENDS_ON", "LIN controller access", "LIN", "lin", "LIN Driver 直接访问 LIN hardware channel。"),
+    relationship("pdur", "soad", "DEPENDS_ON", "IF/TP route / socket PDU", "Ethernet", "soad", "PduR 的 Ethernet PDU 路由进入 SoAd，而不是直接进入 EthIf。"),
+    relationship("soad", "tcpip", "DEPENDS_ON", "Socket connection / data", "Ethernet", "soad", "SoAd 使用 TcpIp socket 和 TCP/UDP 传输服务。"),
+    relationship("tcpip", "ethif", "DEPENDS_ON", "IP packet / Ethernet frame", "Ethernet", "tcpip", "TcpIp 通过 EthIf 访问 Ethernet controller。"),
+    relationship("ethif", "eth", "DEPENDS_ON", "Ethernet frame / controller", "Ethernet", "ethif", "EthIf 抽象具体 Ethernet Driver。"),
+    relationship("eth", "hardware", "DEPENDS_ON", "Ethernet controller access", "Ethernet", "eth", "Ethernet Driver 直接访问 Ethernet controller 与 DMA。"),
+    relationship("nvm", "memif", "DEPENDS_ON", "Logical block dispatch", "Storage", "nvm", "NvM 通过 MemIf 选择 Fee/Ea device。"),
+    relationship("memif", "fee", "DEPENDS_ON", "Flash EEPROM device", "Storage", "memif", "MemIf 将配置的 flash EEPROM device 分派给 Fee。"),
+    relationship("fee", "fls", "DEPENDS_ON", "Flash read / write / erase", "Storage", "fee", "Fee 使用 Fls 完成物理 flash 作业。"),
+    relationship("fls", "hardware", "DEPENDS_ON", "Flash controller access", "Storage", "fls", "Fls 直接访问 flash controller。"),
+    relationship("iohwab", "adc", "DEPENDS_ON", "Analog input mapping", "I/O", "classic", "项目 IoHwAb 把逻辑模拟量映射到 Adc group/channel。"),
+    relationship("iohwab", "dio", "DEPENDS_ON", "Digital I/O mapping", "I/O", "classic", "项目 IoHwAb 把逻辑数字量映射到 Dio channel。"),
+    relationship("iohwab", "pwm", "DEPENDS_ON", "PWM output mapping", "I/O", "classic", "项目 IoHwAb 把逻辑输出映射到 Pwm channel。"),
+    relationship("iohwab", "gpt", "DEPENDS_ON", "Timer service mapping", "I/O", "classic", "项目 IoHwAb 可把定时服务映射到 Gpt channel。"),
+    relationship("iohwab", "spi", "DEPENDS_ON", "External device transfer", "I/O", "classic", "项目 IoHwAb 可通过 Spi sequence 访问外部器件。"),
+    relationship("iohwab", "port", "DEPENDS_ON", "Pin mode integration", "I/O", "classic", "项目 IoHwAb 依赖 Port 完成管脚模式和方向集成。"),
+    relationship("adc", "hardware", "DEPENDS_ON", "ADC hardware access", "I/O", "adc", "Adc Driver 直接访问 ADC hardware unit。"),
+    relationship("dio", "hardware", "DEPENDS_ON", "GPIO hardware access", "I/O", "dio", "Dio Driver 直接访问 GPIO hardware。"),
+    relationship("pwm", "hardware", "DEPENDS_ON", "PWM hardware access", "I/O", "pwm", "Pwm Driver 直接访问 PWM hardware channel。"),
+    relationship("gpt", "hardware", "DEPENDS_ON", "Timer hardware access", "I/O", "gpt", "Gpt Driver 直接访问 timer hardware channel。"),
+    relationship("spi", "hardware", "DEPENDS_ON", "SPI hardware access", "I/O", "spi", "Spi Driver 直接访问 SPI hardware unit。"),
+    relationship("port", "hardware", "DEPENDS_ON", "Pin mux / pad access", "I/O", "port", "Port Driver 直接配置 pin mux 和 pad。"),
+    relationship("mcu", "hardware", "DEPENDS_ON", "Clock / reset access", "MCU", "mcu", "Mcu Driver 直接配置 MCU 时钟、复位和模式资源。"),
+    relationship("os", "rte", "SCHEDULES_OR_ACTIVATES", "Task / Event scheduling", "Runtime scheduling", "os", "Alarm/Event 激活 OS Task，Task 进入 RTE dispatcher 并执行 Runnable。"),
+    relationship("cdd", "spi", "SPECIAL_ACCESS", "CDD exceptional direct access", "Project/Vendor specific", "classic", "项目或厂商特定例外；必须记录资源所有权，并遵循 OS/SchM 并发约束。"),
+    relationship("cdd", "fls", "SPECIAL_ACCESS", "CDD exceptional direct access", "Project/Vendor specific", "classic", "项目或厂商特定例外；不能替代标准存储调用链，必须记录资源所有权。"),
+    relationship("cdd", "hardware", "SPECIAL_ACCESS", "CDD exceptional direct access", "Project/Vendor specific", "classic", "直接寄存器/IRQ/DMA 访问必须记录中断和资源所有权，并遵循 OS/SchM 约束。"),
+    relationship("can", "canif", "CALLBACK_TO", "Rx / Tx / Bus-Off indication", "CAN callback", "can", "CAN Driver 通过独立 callback 语义向 CanIf 上报结果。"),
+    relationship("lin", "linif", "CALLBACK_TO", "Frame indication / confirmation", "LIN callback", "lin", "LIN Driver 的指示与确认不是反向 DEPENDS_ON。"),
+    relationship("eth", "ethif", "CALLBACK_TO", "Frame / mode indication", "Ethernet callback", "eth", "Ethernet Driver 通过独立 callback 语义向 EthIf 上报结果。"),
+    relationship("fls", "fee", "CALLBACK_TO", "Job completion notification", "Storage callback", "fls", "Fls 作业完成通知以 callback 语义返回 Fee。"),
 ]

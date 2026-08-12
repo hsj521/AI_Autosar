@@ -35,7 +35,7 @@ summary: "Obsidian、AI 检索与 Neo4j 导出的统一 schema。"
 ## Machine Export
 
 - `11_GRAPH_EXPORT/nodes.csv`：Neo4j `:ID`、name、type、layer、release、classification、source。
-- `11_GRAPH_EXPORT/edges.csv`：`:START_ID`、`:END_ID`、`:TYPE`、evidence、release。
+- `11_GRAPH_EXPORT/edges.csv`：`:START_ID`、`:END_ID`、`:TYPE`、label、profile、description、evidence、release。
 - `11_GRAPH_EXPORT/import.cypher`：不依赖 APOC 的通用导入示例。
 
 ## Version Policy

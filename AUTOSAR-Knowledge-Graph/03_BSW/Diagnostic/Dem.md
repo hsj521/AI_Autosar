@@ -31,6 +31,13 @@ BSW / Diagnostic Services
 
 接收监控器事件状态，执行 debounce、UDS 状态位和事件内存管理，为 Dcm 提供 DTC、快照及扩展数据查询。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [Diagnostic Communication Manager (Dcm)](Dcm.md) | DTC query / clear | Diagnostics | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf) |
+| outgoing -> | `DEPENDS_ON` | [NVRAM Manager (NvM)](../Memory/NvM.md) | Event memory persistence | Diagnostics storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf) |
+
 ## Upper Layer Dependency
 
 - [[Application_Software|Application Software]] ([Application Software](../../00_Architecture/Application_Software.md))
@@ -100,9 +107,8 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     dem["Diagnostic Event Manager (Dem)"]
-    application["Application Software"] --> dem
-    dcm["Diagnostic Communication Manager (Dcm)"] --> dem
-    dem --> nvm["NVRAM Manager (NvM)"]
+    dcm["Diagnostic Communication Manager (Dcm)"] -->|"DEPENDS_ON · DTC query / clear"| dem["Diagnostic Event Manager (Dem)"]
+    dem["Diagnostic Event Manager (Dem)"] -->|"DEPENDS_ON · Event memory persistence"| nvm["NVRAM Manager (NvM)"]
 ```
 
 ## Related Nodes

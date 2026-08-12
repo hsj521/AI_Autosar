@@ -32,10 +32,15 @@ MCAL / Microcontroller Drivers
 
 管理 MCU 时钟、PLL、RAM section、复位原因、软件复位和低功耗 mode，是多数 MCAL 初始化的前置依赖。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| outgoing -> | `DEPENDS_ON` | [Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md) | Clock / reset access | MCU | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_MCUDriver.pdf) |
+
 ## Upper Layer Dependency
 
 - [[Service_Layer|Service Layer]] ([Service Layer](../00_Architecture/Service_Layer.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
 
 ## Lower Layer Dependency
 
@@ -81,7 +86,6 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ## Caller
 
 - [[Service_Layer|Service Layer]] ([Service Layer](../00_Architecture/Service_Layer.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
 
 ## Callee
 
@@ -100,15 +104,12 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     mcu["MCU Driver (Mcu)"]
-    service_layer["Service Layer"] --> mcu
-    ecu_abstraction["ECU Abstraction Layer"] --> mcu
-    mcu --> hardware["Microcontroller Hardware"]
+    mcu["MCU Driver (Mcu)"] -->|"DEPENDS_ON · Clock / reset access"| hardware["Microcontroller Hardware"]
 ```
 
 ## Related Nodes
 
 - [[Service_Layer|Service Layer]] ([Service Layer](../00_Architecture/Service_Layer.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md))
 
 ## Sources

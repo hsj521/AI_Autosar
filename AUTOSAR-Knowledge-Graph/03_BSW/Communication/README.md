@@ -27,3 +27,5 @@ summary: "03_BSW\\Communication 目录索引。"
 - [[EthIf|EthIf]] ([文件](EthIf.md))
 - [[LinIf|LinIf]] ([文件](LinIf.md))
 - [[PduR|PduR]] ([文件](PduR.md))
+- [[SoAd|SoAd]] ([文件](SoAd.md))
+- [[TcpIp|TcpIp]] ([文件](TcpIp.md))

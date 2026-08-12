@@ -31,6 +31,13 @@ BSW / Communication Services
 
 在信号与 I-PDU 之间打包、解包，并处理过滤、更新位、失效、超时监控和发送模式。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [Runtime Environment (RTE)](../../02_RTE/RTE.md) | Signal / I-PDU mapping | Communication signal | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_RTE.pdf) |
+| outgoing -> | `DEPENDS_ON` | [PDU Router (PduR)](PduR.md) | I-PDU signal routing | Signal I-PDU | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_COM.pdf) |
+
 ## Upper Layer Dependency
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../../02_RTE/RTE.md))
@@ -100,8 +107,8 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     com["Communication (Com)"]
-    rte["Runtime Environment (RTE)"] --> com
-    com --> pdur["PDU Router (PduR)"]
+    rte["Runtime Environment (RTE)"] -->|"DEPENDS_ON · Signal / I-PDU mapping"| com["Communication (Com)"]
+    com["Communication (Com)"] -->|"DEPENDS_ON · I-PDU signal routing"| pdur["PDU Router (PduR)"]
 ```
 
 ## Related Nodes

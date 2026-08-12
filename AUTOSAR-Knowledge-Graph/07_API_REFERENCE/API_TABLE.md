@@ -21,7 +21,11 @@ sources:
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANInterface.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANTransportLayer.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_NVRAMManager.pdf"
@@ -141,6 +145,14 @@ summary: "知识库中已收录标准 API、生成 API pattern 和配置 callbac
 | `Dio_FlipChannel` | DIO Driver (Dio) | Standard AUTOSAR API | IoHwAb/CDD | Dio/GPIO hardware | R22-11 | 不存在标准 Dio_Init；不得虚构。 |
 | `Dio_MaskedWritePort` | DIO Driver (Dio) | Standard AUTOSAR API | IoHwAb/CDD | Dio/GPIO hardware | R22-11 | 不存在标准 Dio_Init；不得虚构。 |
 | `Dio_GetVersionInfo` | DIO Driver (Dio) | Standard AUTOSAR API | IoHwAb/CDD | Dio/GPIO hardware | R22-11 | 不存在标准 Dio_Init；不得虚构。 |
+| `Eth_Init` | Ethernet Driver (Eth) | Standard AUTOSAR API | EthIf/BSW Scheduler | Eth Driver/Ethernet controller | R22-11 | Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。 |
+| `Eth_SetControllerMode` | Ethernet Driver (Eth) | Standard AUTOSAR API | EthIf/BSW Scheduler | Eth Driver/Ethernet controller | R22-11 | Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。 |
+| `Eth_GetControllerMode` | Ethernet Driver (Eth) | Standard AUTOSAR API | EthIf/BSW Scheduler | Eth Driver/Ethernet controller | R22-11 | Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。 |
+| `Eth_ProvideTxBuffer` | Ethernet Driver (Eth) | Standard AUTOSAR API | EthIf/BSW Scheduler | Eth Driver/Ethernet controller | R22-11 | Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。 |
+| `Eth_Transmit` | Ethernet Driver (Eth) | Standard AUTOSAR API | EthIf/BSW Scheduler | Eth Driver/Ethernet controller | R22-11 | Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。 |
+| `Eth_Receive` | Ethernet Driver (Eth) | Standard AUTOSAR API | EthIf/BSW Scheduler | Eth Driver/Ethernet controller | R22-11 | Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。 |
+| `Eth_GetPhysAddr` | Ethernet Driver (Eth) | Standard AUTOSAR API | EthIf/BSW Scheduler | Eth Driver/Ethernet controller | R22-11 | Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。 |
+| `Eth_MainFunction` | Ethernet Driver (Eth) | Standard AUTOSAR API | EthIf/BSW Scheduler | Eth Driver/Ethernet controller | R22-11 | Ethernet Driver 固定服务；DMA、ISR 和寄存器符号属于 hardware-specific 实现。 |
 | `EthIf_Init` | Ethernet Interface (EthIf) | Standard AUTOSAR API | TcpIp/EthSM/PDU user/BSW Scheduler | EthIf | R22-11 | Ethernet Interface 对上服务。 |
 | `EthIf_SetControllerMode` | Ethernet Interface (EthIf) | Standard AUTOSAR API | TcpIp/EthSM/PDU user/BSW Scheduler | EthIf | R22-11 | Ethernet Interface 对上服务。 |
 | `EthIf_GetControllerMode` | Ethernet Interface (EthIf) | Standard AUTOSAR API | TcpIp/EthSM/PDU user/BSW Scheduler | EthIf | R22-11 | Ethernet Interface 对上服务。 |
@@ -189,6 +201,15 @@ summary: "知识库中已收录标准 API、生成 API pattern 和配置 callbac
 | `Gpt_CheckWakeup` | GPT Driver (Gpt) | Standard AUTOSAR API | OS/IoHwAb/CDD | Gpt/timer hardware | R22-11 | OS counter 通常使用专用 system timer；是否复用 GPT 由集成决定。 |
 | `Gpt_GetPredefTimerValue` | GPT Driver (Gpt) | Standard AUTOSAR API | OS/IoHwAb/CDD | Gpt/timer hardware | R22-11 | OS counter 通常使用专用 system timer；是否复用 GPT 由集成决定。 |
 | `<GptNotification>` | GPT Driver (Gpt) | Configured callback/API | Gpt Driver | Configured upper callback | R22-11 | 实际函数名来自 GptChannelConfiguration。 |
+| `IoHwAb_Read_<signal>` | I/O Hardware Abstraction (IoHwAb) | Project/Vendor-specific generated API | RTE/SWC | Project/Vendor IoHwAb | R22-11 | 示例仅表达生成式项目接口形态，不是 AUTOSAR 固定标准符号。 |
+| `IoHwAb_Write_<signal>` | I/O Hardware Abstraction (IoHwAb) | Project/Vendor-specific generated API | RTE/SWC | Project/Vendor IoHwAb | R22-11 | 示例仅表达生成式项目接口形态，不是 AUTOSAR 固定标准符号。 |
+| `IoHwAb_Call_<operation>` | I/O Hardware Abstraction (IoHwAb) | Project/Vendor-specific generated API | RTE/SWC | Project/Vendor IoHwAb | R22-11 | 示例仅表达生成式项目接口形态，不是 AUTOSAR 固定标准符号。 |
+| `Lin_Init` | LIN Driver (Lin) | Standard AUTOSAR API | LinIf | Lin Driver/LIN hardware | R22-11 | LIN Driver 是 MCAL 模块，唯一标准上层是 LinIf。 |
+| `Lin_SendFrame` | LIN Driver (Lin) | Standard AUTOSAR API | LinIf | Lin Driver/LIN hardware | R22-11 | LIN Driver 是 MCAL 模块，唯一标准上层是 LinIf。 |
+| `Lin_GetStatus` | LIN Driver (Lin) | Standard AUTOSAR API | LinIf | Lin Driver/LIN hardware | R22-11 | LIN Driver 是 MCAL 模块，唯一标准上层是 LinIf。 |
+| `Lin_GoToSleep` | LIN Driver (Lin) | Standard AUTOSAR API | LinIf | Lin Driver/LIN hardware | R22-11 | LIN Driver 是 MCAL 模块，唯一标准上层是 LinIf。 |
+| `Lin_Wakeup` | LIN Driver (Lin) | Standard AUTOSAR API | LinIf | Lin Driver/LIN hardware | R22-11 | LIN Driver 是 MCAL 模块，唯一标准上层是 LinIf。 |
+| `Lin_CheckWakeup` | LIN Driver (Lin) | Standard AUTOSAR API | LinIf | Lin Driver/LIN hardware | R22-11 | LIN Driver 是 MCAL 模块，唯一标准上层是 LinIf。 |
 | `LinIf_Init` | LIN Interface (LinIf) | Standard AUTOSAR API | PduR/状态管理/BSW Scheduler | LinIf | R22-11 | LinIf 固定标准服务。 |
 | `LinIf_InitChannel` | LIN Interface (LinIf) | Standard AUTOSAR API | PduR/状态管理/BSW Scheduler | LinIf | R22-11 | LinIf 固定标准服务。 |
 | `LinIf_DeInitChannel` | LIN Interface (LinIf) | Standard AUTOSAR API | PduR/状态管理/BSW Scheduler | LinIf | R22-11 | LinIf 固定标准服务。 |
@@ -284,6 +305,15 @@ summary: "知识库中已收录标准 API、生成 API pattern 和配置 callbac
 | `Rte_IWrite_<runnable>_<port>_<data>` | Runtime Environment (RTE) | AUTOSAR-generated API pattern | SWC Runnable | RTE/映射目标 | R22-11 | 标准化生成规则，不应把占位符当作链接期固定符号。 |
 | `Rte_IrvRead_<runnable>_<irv>` | Runtime Environment (RTE) | AUTOSAR-generated API pattern | SWC Runnable | RTE/映射目标 | R22-11 | 标准化生成规则，不应把占位符当作链接期固定符号。 |
 | `Rte_IrvWrite_<runnable>_<irv>` | Runtime Environment (RTE) | AUTOSAR-generated API pattern | SWC Runnable | RTE/映射目标 | R22-11 | 标准化生成规则，不应把占位符当作链接期固定符号。 |
+| `SoAd_Init` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
+| `SoAd_IfTransmit` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
+| `SoAd_TpTransmit` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
+| `SoAd_OpenSoCon` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
+| `SoAd_CloseSoCon` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
+| `SoAd_MainFunction` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
+| `SoAd_RxIndication` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
+| `SoAd_TxConfirmation` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
+| `SoAd_TcpIpEvent` | Socket Adaptor (SoAd) | Standard AUTOSAR API | PduR/TcpIp/BSW Scheduler | SoAd | R22-11 | 固定 SoAd 服务与 TcpIp 回调入口；具体上层通知名称仍由配置生成。 |
 | `Spi_Init` | SPI Handler/Driver (Spi) | Standard AUTOSAR API | IoHwAb/CDD/BSW Scheduler | Spi/SPI hardware | R22-11 | 可用 API 受配置的 SPI level 与 buffer mode 约束。 |
 | `Spi_DeInit` | SPI Handler/Driver (Spi) | Standard AUTOSAR API | IoHwAb/CDD/BSW Scheduler | Spi/SPI hardware | R22-11 | 可用 API 受配置的 SPI level 与 buffer mode 约束。 |
 | `Spi_SetupEB` | SPI Handler/Driver (Spi) | Standard AUTOSAR API | IoHwAb/CDD/BSW Scheduler | Spi/SPI hardware | R22-11 | 可用 API 受配置的 SPI level 与 buffer mode 约束。 |
@@ -304,3 +334,10 @@ summary: "知识库中已收录标准 API、生成 API pattern 和配置 callbac
 | `Rte_Call_<port>_<operation>` | Software Component (SWC) | AUTOSAR-generated API pattern | SWC Runnable | RTE | R22-11 | 由 RTE Generator 根据 ARXML 生成；尖括号部分不是固定函数名。 |
 | `Rte_IrvRead_<runnable>_<irv>` | Software Component (SWC) | AUTOSAR-generated API pattern | SWC Runnable | RTE | R22-11 | 由 RTE Generator 根据 ARXML 生成；尖括号部分不是固定函数名。 |
 | `Rte_IrvWrite_<runnable>_<irv>` | Software Component (SWC) | AUTOSAR-generated API pattern | SWC Runnable | RTE | R22-11 | 由 RTE Generator 根据 ARXML 生成；尖括号部分不是固定函数名。 |
+| `TcpIp_Init` | TCP/IP Stack (TcpIp) | Standard AUTOSAR API | SoAd/状态管理/BSW Scheduler | TcpIp | R22-11 | TCP/IP socket 与周期处理接口；可用协议能力由配置决定。 |
+| `TcpIp_GetSocket` | TCP/IP Stack (TcpIp) | Standard AUTOSAR API | SoAd/状态管理/BSW Scheduler | TcpIp | R22-11 | TCP/IP socket 与周期处理接口；可用协议能力由配置决定。 |
+| `TcpIp_Bind` | TCP/IP Stack (TcpIp) | Standard AUTOSAR API | SoAd/状态管理/BSW Scheduler | TcpIp | R22-11 | TCP/IP socket 与周期处理接口；可用协议能力由配置决定。 |
+| `TcpIp_TcpConnect` | TCP/IP Stack (TcpIp) | Standard AUTOSAR API | SoAd/状态管理/BSW Scheduler | TcpIp | R22-11 | TCP/IP socket 与周期处理接口；可用协议能力由配置决定。 |
+| `TcpIp_TcpTransmit` | TCP/IP Stack (TcpIp) | Standard AUTOSAR API | SoAd/状态管理/BSW Scheduler | TcpIp | R22-11 | TCP/IP socket 与周期处理接口；可用协议能力由配置决定。 |
+| `TcpIp_UdpTransmit` | TCP/IP Stack (TcpIp) | Standard AUTOSAR API | SoAd/状态管理/BSW Scheduler | TcpIp | R22-11 | TCP/IP socket 与周期处理接口；可用协议能力由配置决定。 |
+| `TcpIp_MainFunction` | TCP/IP Stack (TcpIp) | Standard AUTOSAR API | SoAd/状态管理/BSW Scheduler | TcpIp | R22-11 | TCP/IP socket 与周期处理接口；可用协议能力由配置决定。 |

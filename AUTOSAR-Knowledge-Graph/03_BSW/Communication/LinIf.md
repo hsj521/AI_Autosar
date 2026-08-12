@@ -31,13 +31,21 @@ BSW / Communication Hardware Abstraction
 
 向上提供 LIN 帧和调度表服务，向下协调 LIN Driver 与可选 LIN Transceiver Driver。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [PDU Router (PduR)](PduR.md) | IF route / LIN I-PDU | LIN signal | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PDURouter.pdf) |
+| outgoing -> | `DEPENDS_ON` | [LIN Driver (Lin)](../../05_MCAL/Lin.md) | LIN frame / channel | LIN | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf) |
+| <- incoming | `CALLBACK_TO` | [LIN Driver (Lin)](../../05_MCAL/Lin.md) | Frame indication / confirmation | LIN callback | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf) |
+
 ## Upper Layer Dependency
 
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](PduR.md))
 
 ## Lower Layer Dependency
 
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
+- [[Lin|LIN Driver (Lin)]] ([LIN Driver (Lin)](../../05_MCAL/Lin.md))
 
 ## Configuration
 
@@ -82,7 +90,7 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 ## Callee
 
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
+- [[Lin|LIN Driver (Lin)]] ([LIN Driver (Lin)](../../05_MCAL/Lin.md))
 
 ## Interrupt and Callback Flow
 
@@ -97,14 +105,15 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     linif["LIN Interface (LinIf)"]
-    pdur["PDU Router (PduR)"] --> linif
-    linif --> mcal_layer["Microcontroller Abstraction Layer"]
+    pdur["PDU Router (PduR)"] -->|"DEPENDS_ON · IF route / LIN I-PDU"| linif["LIN Interface (LinIf)"]
+    linif["LIN Interface (LinIf)"] -->|"DEPENDS_ON · LIN frame / channel"| lin["LIN Driver (Lin)"]
+    lin["LIN Driver (Lin)"] -.->|"CALLBACK_TO · Frame indication / confirmation"| linif["LIN Interface (LinIf)"]
 ```
 
 ## Related Nodes
 
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](PduR.md))
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
+- [[Lin|LIN Driver (Lin)]] ([LIN Driver (Lin)](../../05_MCAL/Lin.md))
 
 ## Sources
 

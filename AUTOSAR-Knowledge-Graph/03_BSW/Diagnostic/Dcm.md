@@ -31,6 +31,13 @@ BSW / Diagnostic Services
 
 终止诊断协议传输，解析 UDS/OBD 请求，管理会话、安全等级和服务分发，并通过应用回调或 Dem 执行服务。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| outgoing -> | `DEPENDS_ON` | [PDU Router (PduR)](../Communication/PduR.md) | Diagnostic request / response | Diagnostic TP | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Diagnostic Event Manager (Dem)](Dem.md) | DTC query / clear | Diagnostics | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf) |
+
 ## Upper Layer Dependency
 
 - [[Application_Software|Application Software]] ([Application Software](../../00_Architecture/Application_Software.md))
@@ -39,7 +46,6 @@ BSW / Diagnostic Services
 
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](../Communication/PduR.md))
 - [[Dem|Diagnostic Event Manager (Dem)]] ([Diagnostic Event Manager (Dem)](Dem.md))
-- [[NvM|NVRAM Manager (NvM)]] ([NVRAM Manager (NvM)](../Memory/NvM.md))
 
 ## Configuration
 
@@ -86,7 +92,6 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](../Communication/PduR.md))
 - [[Dem|Diagnostic Event Manager (Dem)]] ([Diagnostic Event Manager (Dem)](Dem.md))
-- [[NvM|NVRAM Manager (NvM)]] ([NVRAM Manager (NvM)](../Memory/NvM.md))
 
 ## Interrupt and Callback Flow
 
@@ -101,10 +106,8 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     dcm["Diagnostic Communication Manager (Dcm)"]
-    application["Application Software"] --> dcm
-    dcm --> pdur["PDU Router (PduR)"]
-    dcm --> dem["Diagnostic Event Manager (Dem)"]
-    dcm --> nvm["NVRAM Manager (NvM)"]
+    dcm["Diagnostic Communication Manager (Dcm)"] -->|"DEPENDS_ON · Diagnostic request / response"| pdur["PDU Router (PduR)"]
+    dcm["Diagnostic Communication Manager (Dcm)"] -->|"DEPENDS_ON · DTC query / clear"| dem["Diagnostic Event Manager (Dem)"]
 ```
 
 ## Related Nodes
@@ -112,7 +115,6 @@ flowchart TD
 - [[Application_Software|Application Software]] ([Application Software](../../00_Architecture/Application_Software.md))
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](../Communication/PduR.md))
 - [[Dem|Diagnostic Event Manager (Dem)]] ([Diagnostic Event Manager (Dem)](Dem.md))
-- [[NvM|NVRAM Manager (NvM)]] ([NVRAM Manager (NvM)](../Memory/NvM.md))
 
 ## Sources
 

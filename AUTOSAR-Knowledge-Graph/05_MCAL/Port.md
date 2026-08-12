@@ -31,10 +31,16 @@ MCAL / I/O Drivers
 
 初始化和受控修改 MCU pin 的方向、复用模式及电气属性，为其他 MCAL 和板级外设建立正确管脚路由。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md) | Pin mode integration | I/O | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+| outgoing -> | `DEPENDS_ON` | [Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md) | Pin mux / pad access | I/O | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PortDriver.pdf) |
+
 ## Upper Layer Dependency
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../00_Architecture/MCAL_Layer.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 
 ## Lower Layer Dependency
 
@@ -73,8 +79,7 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 ## Caller
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../00_Architecture/MCAL_Layer.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 
 ## Callee
 
@@ -93,15 +98,13 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     port["Port Driver (Port)"]
-    ecu_abstraction["ECU Abstraction Layer"] --> port
-    mcal_layer["Microcontroller Abstraction Layer"] --> port
-    port --> hardware["Microcontroller Hardware"]
+    iohwab["I/O Hardware Abstraction (IoHwAb)"] -->|"DEPENDS_ON · Pin mode integration"| port["Port Driver (Port)"]
+    port["Port Driver (Port)"] -->|"DEPENDS_ON · Pin mux / pad access"| hardware["Microcontroller Hardware"]
 ```
 
 ## Related Nodes
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../00_Architecture/MCAL_Layer.md))
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](../04_ECU_Abstraction/IoHwAb.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md))
 
 ## Sources

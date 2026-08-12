@@ -34,6 +34,13 @@ BSW / Communication Services
 
 在 CAN/CAN FD N-PDU 上实现 ISO-TP 分段、流控、重组和 N_As/N_Bs/N_Cs 等超时，为 Dcm 等上层提供长报文传输。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [PDU Router (PduR)](PduR.md) | TP route / diagnostic N-SDU | CAN diagnostic | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PDURouter.pdf) |
+| outgoing -> | `DEPENDS_ON` | [CAN Interface (CanIf)](CanIf.md) | CAN N-PDU transport | CAN diagnostic | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANTransportLayer.pdf) |
+
 ## Upper Layer Dependency
 
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](PduR.md))
@@ -100,8 +107,8 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     cantp["CAN Transport Layer (CanTp)"]
-    pdur["PDU Router (PduR)"] --> cantp
-    cantp --> canif["CAN Interface (CanIf)"]
+    pdur["PDU Router (PduR)"] -->|"DEPENDS_ON · TP route / diagnostic N-SDU"| cantp["CAN Transport Layer (CanTp)"]
+    cantp["CAN Transport Layer (CanTp)"] -->|"DEPENDS_ON · CAN N-PDU transport"| canif["CAN Interface (CanIf)"]
 ```
 
 ## Related Nodes

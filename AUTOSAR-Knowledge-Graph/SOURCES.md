@@ -21,7 +21,11 @@ sources:
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANInterface.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANTransportLayer.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_NVRAMManager.pdf"
@@ -53,7 +57,11 @@ summary: "AUTOSAR 官方规范与社区 vault 模板来源台账。"
 | `canif` | [Specification of CAN Interface](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANInterface.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
 | `cantp` | [Specification of CAN Transport Layer](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANTransportLayer.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
 | `linif` | [Specification of LIN Interface](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
+| `lin` | [Specification of LIN Driver](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
 | `ethif` | [Specification of Ethernet Interface](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
+| `soad` | [Specification of Socket Adaptor](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
+| `tcpip` | [Specification of TCP/IP Stack](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
+| `eth` | [Specification of Ethernet Driver](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
 | `dcm` | [Specification of Diagnostic Communication Manager](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
 | `dem` | [Specification of Diagnostic Event Manager](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |
 | `nvm` | [Specification of NVRAM Manager](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_NVRAMManager.pdf) | R22-11 | API symbols/dependencies reviewed 2026-08-11 |

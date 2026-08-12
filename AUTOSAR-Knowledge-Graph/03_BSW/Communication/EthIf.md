@@ -31,13 +31,21 @@ BSW / Communication Hardware Abstraction
 
 统一抽象 Ethernet Controller、Transceiver 与 Switch，为 EthSM、TcpIp 和上层 PDU 用户提供帧收发与链路管理。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [TCP/IP Stack (TcpIp)](TcpIp.md) | IP packet / Ethernet frame | Ethernet | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Ethernet Driver (Eth)](../../05_MCAL/Eth.md) | Ethernet frame / controller | Ethernet | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf) |
+| <- incoming | `CALLBACK_TO` | [Ethernet Driver (Eth)](../../05_MCAL/Eth.md) | Frame / mode indication | Ethernet callback | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf) |
+
 ## Upper Layer Dependency
 
-- [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](PduR.md))
+- [[TcpIp|TCP/IP Stack (TcpIp)]] ([TCP/IP Stack (TcpIp)](TcpIp.md))
 
 ## Lower Layer Dependency
 
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
+- [[Eth|Ethernet Driver (Eth)]] ([Ethernet Driver (Eth)](../../05_MCAL/Eth.md))
 
 ## Configuration
 
@@ -80,11 +88,11 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 ## Caller
 
-- [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](PduR.md))
+- [[TcpIp|TCP/IP Stack (TcpIp)]] ([TCP/IP Stack (TcpIp)](TcpIp.md))
 
 ## Callee
 
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
+- [[Eth|Ethernet Driver (Eth)]] ([Ethernet Driver (Eth)](../../05_MCAL/Eth.md))
 
 ## Interrupt and Callback Flow
 
@@ -99,14 +107,15 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     ethif["Ethernet Interface (EthIf)"]
-    pdur["PDU Router (PduR)"] --> ethif
-    ethif --> mcal_layer["Microcontroller Abstraction Layer"]
+    tcpip["TCP/IP Stack (TcpIp)"] -->|"DEPENDS_ON · IP packet / Ethernet frame"| ethif["Ethernet Interface (EthIf)"]
+    ethif["Ethernet Interface (EthIf)"] -->|"DEPENDS_ON · Ethernet frame / controller"| eth["Ethernet Driver (Eth)"]
+    eth["Ethernet Driver (Eth)"] -.->|"CALLBACK_TO · Frame / mode indication"| ethif["Ethernet Interface (EthIf)"]
 ```
 
 ## Related Nodes
 
-- [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](PduR.md))
-- [[MCAL_Layer|Microcontroller Abstraction Layer]] ([Microcontroller Abstraction Layer](../../00_Architecture/MCAL_Layer.md))
+- [[TcpIp|TCP/IP Stack (TcpIp)]] ([TCP/IP Stack (TcpIp)](TcpIp.md))
+- [[Eth|Ethernet Driver (Eth)]] ([Ethernet Driver (Eth)](../../05_MCAL/Eth.md))
 
 ## Sources
 

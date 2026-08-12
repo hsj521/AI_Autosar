@@ -24,7 +24,7 @@ summary: "SWC 经 RTE 和 ECU Abstraction 使用 SPI 异步序列的推荐路径
 ## Ordered Chain
 
 1. Rte_Call_<port>_<operation>
-2. ECU Abstraction service
+2. IoHwAb project service
 3. Spi_SetupEB
 4. Spi_AsyncTransmit
 5. SPI interrupt/poll
@@ -36,7 +36,7 @@ summary: "SWC 经 RTE 和 ECU Abstraction 使用 SPI 异步序列的推荐路径
 ```mermaid
 flowchart TD
     N0["Rte_Call_<port>_<operation>"]
-    N1["ECU Abstraction service"]
+    N1["IoHwAb project service"]
     N0 --> N1
     N2["Spi_SetupEB"]
     N1 --> N2

@@ -16,7 +16,13 @@ OUTPUT_DIR = WORKSPACE / "viewer" / "data"
 
 def edgeId(edge: dict[str, str]) -> str:
     identity = "|".join(
-        [edge["source"], edge["target"], edge["type"], edge["evidence"]]
+        [
+            edge["source"],
+            edge["target"],
+            edge["type"],
+            edge["label"],
+            edge["profile"],
+        ]
     )
     digest = hashlib.sha1(identity.encode("utf-8")).hexdigest()[:12]
     return f"edge:{digest}"

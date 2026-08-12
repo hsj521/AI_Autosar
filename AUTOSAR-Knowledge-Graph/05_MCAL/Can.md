@@ -32,6 +32,14 @@ MCAL / Communication Drivers
 
 直接控制 CAN Controller、mailbox/HOH、中断与波特率，为 CanIf 提供硬件无关发送和 controller 控制 API。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [CAN Interface (CanIf)](../03_BSW/Communication/CanIf.md) | CAN L-PDU / controller | CAN | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANInterface.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Microcontroller Hardware](../00_Architecture/Microcontroller_Hardware.md) | CAN controller access | CAN | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANDriver.pdf) |
+| outgoing -> | `CALLBACK_TO` | [CAN Interface (CanIf)](../03_BSW/Communication/CanIf.md) | Rx / Tx / Bus-Off indication | CAN callback | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANDriver.pdf) |
+
 ## Upper Layer Dependency
 
 - [[CanIf|CAN Interface (CanIf)]] ([CAN Interface (CanIf)](../03_BSW/Communication/CanIf.md))
@@ -102,8 +110,9 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     can["CAN Driver (Can)"]
-    canif["CAN Interface (CanIf)"] --> can
-    can --> hardware["Microcontroller Hardware"]
+    canif["CAN Interface (CanIf)"] -->|"DEPENDS_ON · CAN L-PDU / controller"| can["CAN Driver (Can)"]
+    can["CAN Driver (Can)"] -->|"DEPENDS_ON · CAN controller access"| hardware["Microcontroller Hardware"]
+    can["CAN Driver (Can)"] -.->|"CALLBACK_TO · Rx / Tx / Bus-Off indication"| canif["CAN Interface (CanIf)"]
 ```
 
 ## Related Nodes

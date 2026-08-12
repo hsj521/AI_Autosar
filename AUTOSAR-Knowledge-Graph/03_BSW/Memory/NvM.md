@@ -31,11 +31,18 @@ BSW / Memory Services
 
 以逻辑 Block 管理 RAM/NV/ROM 数据、冗余、CRC、默认值和异步作业，对应用及其他 BSW 隐藏底层存储设备。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [Runtime Environment (RTE)](../../02_RTE/RTE.md) | NvData service access | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_NVRAMManager.pdf) |
+| <- incoming | `DEPENDS_ON` | [Diagnostic Event Manager (Dem)](../Diagnostic/Dem.md) | Event memory persistence | Diagnostics storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Memory Abstraction Interface (MemIf)](MemIf.md) | Logical block dispatch | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_NVRAMManager.pdf) |
+
 ## Upper Layer Dependency
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../../02_RTE/RTE.md))
 - [[Dem|Diagnostic Event Manager (Dem)]] ([Diagnostic Event Manager (Dem)](../Diagnostic/Dem.md))
-- [[Dcm|Diagnostic Communication Manager (Dcm)]] ([Diagnostic Communication Manager (Dcm)](../Diagnostic/Dcm.md))
 
 ## Lower Layer Dependency
 
@@ -83,7 +90,6 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../../02_RTE/RTE.md))
 - [[Dem|Diagnostic Event Manager (Dem)]] ([Diagnostic Event Manager (Dem)](../Diagnostic/Dem.md))
-- [[Dcm|Diagnostic Communication Manager (Dcm)]] ([Diagnostic Communication Manager (Dcm)](../Diagnostic/Dcm.md))
 
 ## Callee
 
@@ -102,17 +108,15 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     nvm["NVRAM Manager (NvM)"]
-    rte["Runtime Environment (RTE)"] --> nvm
-    dem["Diagnostic Event Manager (Dem)"] --> nvm
-    dcm["Diagnostic Communication Manager (Dcm)"] --> nvm
-    nvm --> memif["Memory Abstraction Interface (MemIf)"]
+    rte["Runtime Environment (RTE)"] -->|"DEPENDS_ON · NvData service access"| nvm["NVRAM Manager (NvM)"]
+    dem["Diagnostic Event Manager (Dem)"] -->|"DEPENDS_ON · Event memory persistence"| nvm["NVRAM Manager (NvM)"]
+    nvm["NVRAM Manager (NvM)"] -->|"DEPENDS_ON · Logical block dispatch"| memif["Memory Abstraction Interface (MemIf)"]
 ```
 
 ## Related Nodes
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](../../02_RTE/RTE.md))
 - [[Dem|Diagnostic Event Manager (Dem)]] ([Diagnostic Event Manager (Dem)](../Diagnostic/Dem.md))
-- [[Dcm|Diagnostic Communication Manager (Dcm)]] ([Diagnostic Communication Manager (Dcm)](../Diagnostic/Dcm.md))
 - [[MemIf|Memory Abstraction Interface (MemIf)]] ([Memory Abstraction Interface (MemIf)](MemIf.md))
 
 ## Sources

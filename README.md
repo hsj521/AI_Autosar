@@ -5,9 +5,9 @@
 ## 项目内容
 
 - AUTOSAR Classic 分层、模块依赖和运行时关系
-- 25 个核心模块与 257 条 API 参考记录
+- 29 个核心模块与 290 条 API 参考记录
 - CAN、诊断、存储、SPI 等调用链和工程用例
-- 301 个图节点、333 条关系边及 Neo4j 导入脚本
+- 339 个图节点、376 条关系边及 Neo4j 导入脚本
 - 基于结构化模型的确定性生成和一致性校验
 
 ## 快速开始
@@ -21,20 +21,20 @@ python tools/validate_knowledge_graph.py
 
 ### 交互式知识图谱
 
-打开 `viewer/index.html` 即可在浏览器中使用交互式 AUTOSAR 知识网络：
+打开 `viewer/index.html` 即可使用画布优先的 **Architecture Atlas** 交互式 AUTOSAR 知识网络：
 
 - 直接双击 `viewer/index.html` 离线使用，或启动本地 HTTP 服务：
   ```powershell
   python -m http.server 8000 --directory .
   ```
   然后打开 http://127.0.0.1:8000/viewer/
-- 301 个节点、333 条关系的可拖拽、缩放、搜索图谱
+- 339 个节点、376 条关系的可拖拽、缩放、搜索图谱
 - 搜索模块、API、流程步骤并自动定位
-- 双击模块展开其 API，再次操作收起
-- 四种布局：AUTOSAR 分层、CoSE 力导向、层次树、同心圆
-- 路径分析：输入起点和终点，高亮最短路径
+- 双击节点进入 1-hop Focus；支持 Upstream、Downstream、Related 与面包屑返回
+- 五种深空布局：行星轨道、架构泳道、关系星云、调用瀑布、影响波纹
+- 路径分析：输入起点和终点，以可逐步播放的 Trace 展示最短路径
 - 节点/边详情面板：类型、分层、文档链接、上下游关系
-- PNG 导出、全屏模式、响应式移动端布局
+- Architecture Radar、20%–250% Camera、Zoom LOD、PNG 导出、全屏与响应式布局
 - 完全离线可用，不依赖 npm、后端服务或外部 CDN
 
 校验通过后，将 `AUTOSAR-Knowledge-Graph/` 作为 Obsidian vault 打开，或从以下入口开始阅读：
@@ -54,7 +54,7 @@ python tools/validate_knowledge_graph.py
 ├── viewer/                        # 交互式 Cytoscape.js 知识网图（离线可用）
 │   ├── index.html                 # 主页面
 │   ├── app.js                     # 图谱引擎
-│   ├── styles.css                 # 深色工程主题
+│   ├── styles.css                 # 深色行星轨道主题
 │   ├── data/graph-data.js         # 图数据（window.AUTOSAR_GRAPH）
 │   ├── data/graph-data.json       # 图数据（调试/分析用）
 │   └── vendor/cytoscape.min.js    # Cytoscape.js 3.34.0

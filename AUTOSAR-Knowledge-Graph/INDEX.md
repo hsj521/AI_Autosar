@@ -21,7 +21,11 @@ sources:
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANInterface.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANTransportLayer.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf"
+  - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf"
   - "https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_NVRAMManager.pdf"
@@ -61,6 +65,8 @@ summary: "按目录和层级组织的 AUTOSAR 知识图谱全局索引。"
 - [[EthIf|Ethernet Interface (EthIf)]] ([Ethernet Interface (EthIf)](03_BSW/Communication/EthIf.md)) — 统一抽象 Ethernet Controller、Transceiver 与 Switch，为 EthSM、TcpIp 和上层 PDU 用户提供帧收发与链路管理。
 - [[LinIf|LIN Interface (LinIf)]] ([LIN Interface (LinIf)](03_BSW/Communication/LinIf.md)) — 向上提供 LIN 帧和调度表服务，向下协调 LIN Driver 与可选 LIN Transceiver Driver。
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](03_BSW/Communication/PduR.md)) — 按静态路由表在上层通信模块与通信接口/传输协议之间转发 I-PDU，不解释信号语义。
+- [[SoAd|Socket Adaptor (SoAd)]] ([Socket Adaptor (SoAd)](03_BSW/Communication/SoAd.md)) — 把 PDU Router 等上层的 IF/TP PDU 映射到 TCP/UDP socket connection，并管理 socket connection 状态与 PDU header。
+- [[TcpIp|TCP/IP Stack (TcpIp)]] ([TCP/IP Stack (TcpIp)](03_BSW/Communication/TcpIp.md)) — 向 SoAd 提供 TCP、UDP、IP 和地址管理服务，并通过 EthIf 发送和接收 Ethernet frame。
 ## 03_BSW\Diagnostic
 
 - [[Dcm|Diagnostic Communication Manager (Dcm)]] ([Diagnostic Communication Manager (Dcm)](03_BSW/Diagnostic/Dcm.md)) — 终止诊断协议传输，解析 UDS/OBD 请求，管理会话、安全等级和服务分发，并通过应用回调或 Dem 执行服务。
@@ -76,13 +82,15 @@ summary: "按目录和层级组织的 AUTOSAR 知识图谱全局索引。"
 - [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](03_BSW/OS/AUTOSAR_OS.md)) — 提供静态配置、优先级调度、任务、ISR、事件、资源、计数器、Alarm、ScheduleTable 及保护机制。
 ## 04_ECU_Abstraction
 
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](04_ECU_Abstraction/ECU_Abstraction.md)) — 统一板级外设、外部器件和通信/存储硬件差异，使上层服务不依赖 MCU 管脚、控制器实例或外部芯片。
+- [[IoHwAb|I/O Hardware Abstraction (IoHwAb)]] ([I/O Hardware Abstraction (IoHwAb)](04_ECU_Abstraction/IoHwAb.md)) — 项目或厂商集成层：把 RTE 端口服务映射为具体 Adc/Dio/Pwm/Gpt/Spi/Port channel，统一物理量、诊断和完成通知。
 ## 05_MCAL
 
 - [[Adc|ADC Driver (Adc)]] ([ADC Driver (Adc)](05_MCAL/Adc.md)) — 配置 ADC hardware unit、channel 和 group，执行软件/硬件触发转换，并将结果写入上层提供的缓冲区。
 - [[Can|CAN Driver (Can)]] ([CAN Driver (Can)](05_MCAL/Can.md)) — 直接控制 CAN Controller、mailbox/HOH、中断与波特率，为 CanIf 提供硬件无关发送和 controller 控制 API。
 - [[Dio|DIO Driver (Dio)]] ([DIO Driver (Dio)](05_MCAL/Dio.md)) — 以 channel、port 和 channel group 访问数字输入输出电平；配置通常是静态映射，Dio 没有标准 Init API。
+- [[Eth|Ethernet Driver (Eth)]] ([Ethernet Driver (Eth)](05_MCAL/Eth.md)) — 直接控制 Ethernet controller、DMA descriptor 和 frame buffer，为 EthIf 提供统一的控制器与帧收发 API。
 - [[Gpt|GPT Driver (Gpt)]] ([GPT Driver (Gpt)](05_MCAL/Gpt.md)) — 提供一次性/连续通用定时器、elapsed/remaining time、notification 和 wakeup 服务。
+- [[Lin|LIN Driver (Lin)]] ([LIN Driver (Lin)](05_MCAL/Lin.md)) — 直接控制 LIN hardware channel，为 LinIf 提供帧发送、睡眠、唤醒和状态查询服务。
 - [[Mcu|MCU Driver (Mcu)]] ([MCU Driver (Mcu)](05_MCAL/Mcu.md)) — 管理 MCU 时钟、PLL、RAM section、复位原因、软件复位和低功耗 mode，是多数 MCAL 初始化的前置依赖。
 - [[Port|Port Driver (Port)]] ([Port Driver (Port)](05_MCAL/Port.md)) — 初始化和受控修改 MCU pin 的方向、复用模式及电气属性，为其他 MCAL 和板级外设建立正确管脚路由。
 - [[Pwm|PWM Driver (Pwm)]] ([PWM Driver (Pwm)](05_MCAL/Pwm.md)) — 配置 PWM channel 的周期、占空比、极性和 idle state，并可在边沿事件上通知上层。

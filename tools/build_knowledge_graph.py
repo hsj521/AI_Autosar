@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Iterable
 
-from knowledge_graph_model import CALL_CHAINS, CONCEPTS, MODULES, SOURCES
+from knowledge_graph_model import CALL_CHAINS, CONCEPTS, MODULES, RELATIONSHIPS, SOURCES
 
 
 WORKSPACE = Path(__file__).resolve().parent.parent
@@ -78,6 +78,14 @@ def writeFile(relativePath: str | Path, content: str) -> None:
     target.write_text(content.rstrip() + "\n", encoding="utf-8")
 
 
+def writeFileIfMissing(relativePath: str | Path, content: str) -> None:
+    """Seed user-managed configuration without overwriting local preferences."""
+    target = ROOT / relativePath
+    if target.exists():
+        return
+    writeFile(relativePath, content)
+
+
 def renderList(items: Iterable[str]) -> str:
     values = list(items)
     if not values:
@@ -95,6 +103,36 @@ def renderDependencies(ids: list[str], currentPath: Path) -> str:
     return "\n".join(f"- {dualLink(entityId, currentPath)}" for entityId in ids)
 
 
+def renderArchitectureRelationships(entityId: str, currentPath: Path) -> str:
+    rows = [
+        "| Direction | Type | Peer | Label | Profile | Evidence |",
+        "|---|---|---|---|---|---|",
+    ]
+    for relation in RELATIONSHIPS:
+        if relation["source"] == entityId:
+            direction = "outgoing ->"
+            peerId = relation["target"]
+        elif relation["target"] == entityId:
+            direction = "<- incoming"
+            peerId = relation["source"]
+        else:
+            continue
+        peer = ENTITY_BY_ID[peerId]
+        peerLink = f'[{peer["title"]}]({relativeLink(peerId, currentPath)})'
+        values = [
+            direction,
+            f'`{relation["type"]}`',
+            peerLink,
+            relation["label"],
+            relation["profile"],
+            f'[AUTOSAR official evidence]({relation["evidence"]})',
+        ]
+        rows.append("| " + " | ".join(value.replace("|", "\\|") for value in values) + " |")
+    if len(rows) == 2:
+        return "- 无显式运行关系；本节点仅用于架构说明。"
+    return "\n".join(rows)
+
+
 def mermaidId(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9_]", "_", value)
 
@@ -103,14 +141,16 @@ def renderModuleGraph(module: dict) -> str:
     lines = ["flowchart TD"]
     moduleNode = mermaidId(module["id"])
     lines.append(f'    {moduleNode}["{module["title"]}"]')
-    for upperId in module["upper"]:
-        upper = ENTITY_BY_ID[upperId]
-        node = mermaidId(upperId)
-        lines.append(f'    {node}["{upper["title"]}"] --> {moduleNode}')
-    for lowerId in module["lower"]:
-        lower = ENTITY_BY_ID[lowerId]
-        node = mermaidId(lowerId)
-        lines.append(f'    {moduleNode} --> {node}["{lower["title"]}"]')
+    for relation in RELATIONSHIPS:
+        if module["id"] not in {relation["source"], relation["target"]}:
+            continue
+        source = ENTITY_BY_ID[relation["source"]]
+        target = ENTITY_BY_ID[relation["target"]]
+        sourceNode = mermaidId(relation["source"])
+        targetNode = mermaidId(relation["target"])
+        label = f'{relation["type"]} · {relation["label"]}'.replace('"', "'")
+        edge = "-.->" if relation["type"] in {"CALLBACK_TO", "SPECIAL_ACCESS"} else "-->"
+        lines.append(f'    {sourceNode}["{source["title"]}"] {edge}|"{label}"| {targetNode}["{target["title"]}"]')
     return "\n".join(lines)
 
 
@@ -162,6 +202,10 @@ def renderModule(module: dict) -> str:
 ## Purpose
 
 {module["purpose"]}
+
+## Architecture Relationships
+
+{renderArchitectureRelationships(module["id"], path)}
 
 ## Upper Layer Dependency
 
@@ -276,21 +320,38 @@ def renderArchitecture() -> str:
 
 AUTOSAR Classic 在最高层区分 {dualLink("application", path)}、{dualLink("rte", path)} 与 BSW。BSW 进一步由服务、ECU Abstraction 和 MCAL 构成；{dualLink("cdd", path)} 可跨越常规分层边界，但其资源所有权必须可审计。
 
+Application Software、Service Layer、ECU Abstraction Layer 与 Microcontroller Abstraction Layer 是架构分区，不是普通 `DEPENDS_ON` 的调用目标。运行关系必须落到具体模块；Hardware 可作为物理资源终点。
+
 ```mermaid
-flowchart TD
-    APP["Application Software"] --> SWC["Software Component"]
-    SWC --> RTE["Runtime Environment"]
-    RTE --> SVC["Service Layer"]
-    SVC --> ECUAL["ECU Abstraction Layer"]
-    ECUAL --> MCAL["Microcontroller Abstraction Layer"]
-    MCAL --> HW["Microcontroller Hardware"]
-    RTE -. "configured access" .-> CDD["Complex Device Driver"]
-    CDD --> HW
+flowchart LR
+    SWC["SWC"] --> RTE["RTE"]
+    RTE --> COM["Com"]
+    COM --> PDUR["PduR"]
+    PDUR -->|"CAN signal"| CANIF["CanIf"]
+    PDUR -->|"CAN diagnostic"| CANTP["CanTp"]
+    CANTP --> CANIF
+    CANIF --> CAN["CAN Driver"]
+    PDUR --> LINIF["LinIf"] --> LIN["LIN Driver"]
+    PDUR --> SOAD["SoAd"] --> TCPIP["TcpIp"] --> ETHIF["EthIf"] --> ETH["Ethernet Driver"]
+    RTE --> IOHWAB["IoHwAb"] --> IO["Adc / Dio / Pwm / Gpt / Spi / Port"]
+    RTE --> NVM["NvM"] --> MEMIF["MemIf"] --> FEE["Fee"] --> FLS["Fls"]
+    DCM["Dcm"] --> PDUR
+    DCM --> DEM["Dem"] --> NVM
+    OS["OS"] ==>|"SCHEDULES_OR_ACTIVATES · Task / Event"| RTE
+    CDD["CDD"] -. "SPECIAL_ACCESS" .-> SPI["Spi / Fls / Hardware"]
+    CAN --> HW["Hardware"]
+    LIN --> HW
+    ETH --> HW
+    IO --> HW
+    FLS --> HW
 ```
 
 ## Dependency Directions
 
 - 服务调用通常从上到下：SWC -> RTE -> BSW -> MCAL -> Hardware。
+- CAN signal、CAN diagnostic、LIN 与 Ethernet 使用独立 `profile` 标签，不能从交叉线推断调用链。
+- OS -> RTE 使用 `SCHEDULES_OR_ACTIVATES`，表示 Task/Event 调度，不是业务数据依赖。
+- CDD -> driver/Hardware 使用 `SPECIAL_ACCESS`，必须记录寄存器、中断、资源所有权和 OS/SchM 并发保护。
 - 指示、确认和中断通常从下到上：Hardware -> MCAL callback -> abstraction/service -> RTE/SWC。
 - 初始化是有向无环依赖，不能从目录顺序推断真实 ECU 初始化顺序。
 - 配置关系由 ARXML/ECUC 引用建立；运行时函数调用只是图的一种边。
@@ -326,10 +387,11 @@ def renderRelationshipTypes() -> str:
 
 | Edge | Direction | Meaning | Example |
 |---|---|---|---|
-| `DEPENDS_ON` | upper -> lower | 静态模块依赖 | `Com -> PduR` |
+| `DEPENDS_ON` | upper -> lower | 静态模块依赖，必须指向具体模块或 Hardware | `Com -> PduR` |
+| `SCHEDULES_OR_ACTIVATES` | scheduler -> runtime target | Task/Event 调度或激活 | `OS -> RTE` |
+| `SPECIAL_ACCESS` | exceptional client -> driver/resource | 项目或厂商特定的例外访问 | `CDD -> Spi` |
 | `EXPOSES` | module -> API | 模块定义或生成 API | `CanIf -> CanIf_Transmit` |
-| `CALLS` | API/step -> API/step | 运行期调用 | `CanIf_Transmit -> Can_Write` |
-| `DATA_FLOWS_TO` | producer -> consumer | 数据/控制信息流 | `Com buffer -> RTE read` |
+| `CALLS_OR_FLOWS_TO` | API/step -> API/step | 运行期调用或数据流 | `CanIf_Transmit -> Can_Write` |
 | `INITIALIZES_BEFORE` | prerequisite -> dependent | 初始化先后约束 | `Fls -> Fee` |
 | `CALLBACK_TO` | lower -> upper | 指示/确认/通知 | `Can -> CanIf` |
 | `CONFIGURED_BY` | runtime node -> config | ECUC/ARXML 生成关系 | `RTE API -> port mapping` |
@@ -337,6 +399,9 @@ def renderRelationshipTypes() -> str:
 ## Rules
 
 - `DEPENDS_ON` 不等同于 C 函数直接调用。
+- Application Software、Service Layer、ECU Abstraction Layer 和 Microcontroller Abstraction Layer 是架构分区，禁止作为普通 `DEPENDS_ON` 目标。
+- `Hardware` 是物理资源终点，可以作为 MCAL Driver 和 CDD 例外访问的目标。
+- CAN signal、CAN diagnostic、LIN、Ethernet 等并行链路必须使用 `profile` 与 `label` 区分。
 - 接收路径必须使用下层到上层的 callback/indication 方向。
 - Generated API pattern 必须保留占位符语义，不能冒充链接期固定函数。
 - Vendor/MCAL hardware-specific 符号只有在项目证据存在时才能加入。
@@ -371,7 +436,7 @@ def renderSchema() -> str:
 ## Machine Export
 
 - `11_GRAPH_EXPORT/nodes.csv`：Neo4j `:ID`、name、type、layer、release、classification、source。
-- `11_GRAPH_EXPORT/edges.csv`：`:START_ID`、`:END_ID`、`:TYPE`、evidence、release。
+- `11_GRAPH_EXPORT/edges.csv`：`:START_ID`、`:END_ID`、`:TYPE`、label、profile、description、evidence、release。
 - `11_GRAPH_EXPORT/import.cypher`：不依赖 APOC 的通用导入示例。
 
 ## Version Policy
@@ -564,7 +629,11 @@ def renderSources() -> str:
         "canif": "Specification of CAN Interface",
         "cantp": "Specification of CAN Transport Layer",
         "linif": "Specification of LIN Interface",
+        "lin": "Specification of LIN Driver",
         "ethif": "Specification of Ethernet Interface",
+        "soad": "Specification of Socket Adaptor",
+        "tcpip": "Specification of TCP/IP Stack",
+        "eth": "Specification of Ethernet Driver",
         "dcm": "Specification of Diagnostic Communication Manager",
         "dem": "Specification of Diagnostic Event Manager",
         "nvm": "Specification of NVRAM Manager",
@@ -851,7 +920,7 @@ Tester -> transport/PduR -> Dcm -> Dem filter/query API -> Dcm response -> Teste
         """
 ## Recommended Path
 
-SWC -> generated `Rte_Call_<port>_<operation>()` -> IoHwAb/ECU Abstraction service -> `Spi_SetupEB()`/`Spi_AsyncTransmit()` -> SPI hardware -> configured notification -> service -> RTE/SWC。
+SWC -> generated `Rte_Call_<port>_<operation>()` -> project/vendor IoHwAb service -> `Spi_SetupEB()`/`Spi_AsyncTransmit()` -> SPI hardware -> configured notification -> IoHwAb -> RTE/SWC。
 
 ## Why Not Direct
 
@@ -1135,17 +1204,6 @@ def buildGraphRows() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
                 "source": module["sources"][0],
             }
         )
-        for lowerId in module["lower"]:
-            targetPrefix = "module" if any(item["id"] == lowerId for item in MODULES) else "concept"
-            edges.append(
-                {
-                    "source": moduleNode,
-                    "target": f"{targetPrefix}:{lowerId}",
-                    "type": "DEPENDS_ON",
-                    "evidence": module["path"],
-                    "release": "R22-11",
-                }
-            )
         for entry in module["apis"]:
             nodeId = apiNodeId(module["id"], entry["symbol"])
             apiBySymbol.setdefault(entry["symbol"], nodeId)
@@ -1168,8 +1226,33 @@ def buildGraphRows() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
                     "type": "EXPOSES",
                     "evidence": module["path"],
                     "release": "R22-11",
+                    "label": "Module API",
+                    "profile": "API ownership",
+                    "description": "模块定义、配置生成或项目集成的 API。",
                 }
             )
+
+    moduleIds = {item["id"] for item in MODULES}
+    conceptIds = {item["id"] for item in CONCEPTS}
+    for relation in RELATIONSHIPS:
+        sourcePrefix = "module" if relation["source"] in moduleIds else "concept"
+        targetPrefix = "module" if relation["target"] in moduleIds else "concept"
+        if relation["source"] not in moduleIds | conceptIds:
+            raise ValueError(f"unknown relationship source: {relation['source']}")
+        if relation["target"] not in moduleIds | conceptIds:
+            raise ValueError(f"unknown relationship target: {relation['target']}")
+        edges.append(
+            {
+                "source": f"{sourcePrefix}:{relation['source']}",
+                "target": f"{targetPrefix}:{relation['target']}",
+                "type": relation["type"],
+                "evidence": relation["evidence"],
+                "release": "R22-11",
+                "label": relation["label"],
+                "profile": relation["profile"],
+                "description": relation["description"],
+            }
+        )
 
     flowNodeIds: dict[str, str] = {}
     for chainId, steps in CALL_CHAINS.items():
@@ -1202,13 +1285,22 @@ def buildGraphRows() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
                         "type": "CALLS_OR_FLOWS_TO",
                         "evidence": CALL_CHAIN_META[chainId]["path"],
                         "release": "R22-11",
+                        "label": "Runtime call / data flow",
+                        "profile": chainId,
+                        "description": CALL_CHAIN_META[chainId]["summary"],
                     }
                 )
             previous = current
 
     uniqueNodes = {node["id"]: node for node in nodes}
     uniqueEdges = {
-        (edge["source"], edge["target"], edge["type"], edge["evidence"]): edge
+        (
+            edge["source"],
+            edge["target"],
+            edge["type"],
+            edge["label"],
+            edge["profile"],
+        ): edge
         for edge in edges
     }
     return list(uniqueNodes.values()), list(uniqueEdges.values())
@@ -1253,6 +1345,9 @@ def writeGraphExport() -> None:
                 ":START_ID(Entity)",
                 ":END_ID(Entity)",
                 ":TYPE",
+                "label",
+                "profile",
+                "description",
                 "evidence",
                 "release",
             ],
@@ -1264,6 +1359,9 @@ def writeGraphExport() -> None:
                     ":START_ID(Entity)": edge["source"],
                     ":END_ID(Entity)": edge["target"],
                     ":TYPE": edge["type"],
+                    "label": edge["label"],
+                    "profile": edge["profile"],
+                    "description": edge["description"],
                     "evidence": edge["evidence"],
                     "release": edge["release"],
                 }
@@ -1286,7 +1384,7 @@ def renderGraphExportReadme() -> str:
 ## Files
 
 - `nodes.csv` 使用 `id:ID(Entity)` 和 `:LABEL`，包含 Module、API、Concept、FlowStep。
-- `edges.csv` 使用 `:START_ID(Entity)`、`:END_ID(Entity)`、`:TYPE`。
+- `edges.csv` 使用 `:START_ID(Entity)`、`:END_ID(Entity)`、`:TYPE`，并保留 `label`、`profile`、`description` 与 evidence。
 - CSV 编码为 UTF-8 with BOM，兼容 Excel；Neo4j 可直接识别 UTF-8。
 
 ## Full Import
@@ -1321,8 +1419,10 @@ CREATE INDEX entity_id IF NOT EXISTS FOR (node:Entity) ON (node.id);
 LOAD CSV WITH HEADERS FROM 'file:///edges.csv' AS row
 MATCH (source:Entity {id: row.`:START_ID(Entity)`})
 MATCH (target:Entity {id: row.`:END_ID(Entity)`})
-MERGE (source)-[relation:RELATES_TO {kind: row.`:TYPE`, evidence: row.evidence}]->(target)
-SET relation.release = row.release;
+MERGE (source)-[relation:RELATES_TO {kind: row.`:TYPE`, label: row.label, profile: row.profile}]->(target)
+SET relation.description = row.description,
+    relation.evidence = row.evidence,
+    relation.release = row.release;
 """
 
 
@@ -1420,7 +1520,7 @@ def main() -> None:
     writeGraphExport()
     writeFile("11_GRAPH_EXPORT/README.md", renderGraphExportReadme())
     writeFile("11_GRAPH_EXPORT/import.cypher", IMPORT_CYPHER)
-    writeFile(
+    writeFileIfMissing(
         ".obsidian/app.json",
         json.dumps({"alwaysUpdateLinks": True, "newLinkFormat": "shortest"}, indent=2),
     )

@@ -31,6 +31,14 @@ BSW / Memory Hardware Abstraction
 
 在擦除粒度较大的 Flash 上实现逻辑 EEPROM block、磨损均衡和掉电一致性，并向 MemIf 暴露 block API。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [Memory Abstraction Interface (MemIf)](MemIf.md) | Flash EEPROM device | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_MemoryAbstractionInterface.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Flash Driver (Fls)](Fls.md) | Flash read / write / erase | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_FlashEEPROMEmulation.pdf) |
+| <- incoming | `CALLBACK_TO` | [Flash Driver (Fls)](Fls.md) | Job completion notification | Storage callback | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_FlashDriver.pdf) |
+
 ## Upper Layer Dependency
 
 - [[MemIf|Memory Abstraction Interface (MemIf)]] ([Memory Abstraction Interface (MemIf)](MemIf.md))
@@ -96,8 +104,9 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     fee["Flash EEPROM Emulation (Fee)"]
-    memif["Memory Abstraction Interface (MemIf)"] --> fee
-    fee --> fls["Flash Driver (Fls)"]
+    memif["Memory Abstraction Interface (MemIf)"] -->|"DEPENDS_ON · Flash EEPROM device"| fee["Flash EEPROM Emulation (Fee)"]
+    fee["Flash EEPROM Emulation (Fee)"] -->|"DEPENDS_ON · Flash read / write / erase"| fls["Flash Driver (Fls)"]
+    fls["Flash Driver (Fls)"] -.->|"CALLBACK_TO · Job completion notification"| fee["Flash EEPROM Emulation (Fee)"]
 ```
 
 ## Related Nodes

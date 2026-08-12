@@ -13,5 +13,7 @@ CREATE INDEX entity_id IF NOT EXISTS FOR (node:Entity) ON (node.id);
 LOAD CSV WITH HEADERS FROM 'file:///edges.csv' AS row
 MATCH (source:Entity {id: row.`:START_ID(Entity)`})
 MATCH (target:Entity {id: row.`:END_ID(Entity)`})
-MERGE (source)-[relation:RELATES_TO {kind: row.`:TYPE`, evidence: row.evidence}]->(target)
-SET relation.release = row.release;
+MERGE (source)-[relation:RELATES_TO {kind: row.`:TYPE`, label: row.label, profile: row.profile}]->(target)
+SET relation.description = row.description,
+    relation.evidence = row.evidence,
+    relation.release = row.release;

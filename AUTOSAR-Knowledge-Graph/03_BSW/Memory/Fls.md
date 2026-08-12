@@ -31,6 +31,15 @@ BSW / Memory Drivers (MCAL)
 
 提供对片上或外部映射 Flash 的硬件相关擦除、写入、读取、比较和 blank check 服务。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [Flash EEPROM Emulation (Fee)](Fee.md) | Flash read / write / erase | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_FlashEEPROMEmulation.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Microcontroller Hardware](../../00_Architecture/Microcontroller_Hardware.md) | Flash controller access | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_FlashDriver.pdf) |
+| <- incoming | `SPECIAL_ACCESS` | [Complex Device Driver (CDD)](../../06_CDD/CDD.md) | CDD exceptional direct access | Project/Vendor specific | [AUTOSAR official evidence](https://www.autosar.org/standards/classic-platform/) |
+| outgoing -> | `CALLBACK_TO` | [Flash EEPROM Emulation (Fee)](Fee.md) | Job completion notification | Storage callback | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_FlashDriver.pdf) |
+
 ## Upper Layer Dependency
 
 - [[Fee|Flash EEPROM Emulation (Fee)]] ([Flash EEPROM Emulation (Fee)](Fee.md))
@@ -97,8 +106,10 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     fls["Flash Driver (Fls)"]
-    fee["Flash EEPROM Emulation (Fee)"] --> fls
-    fls --> hardware["Microcontroller Hardware"]
+    fee["Flash EEPROM Emulation (Fee)"] -->|"DEPENDS_ON · Flash read / write / erase"| fls["Flash Driver (Fls)"]
+    fls["Flash Driver (Fls)"] -->|"DEPENDS_ON · Flash controller access"| hardware["Microcontroller Hardware"]
+    cdd["Complex Device Driver (CDD)"] -.->|"SPECIAL_ACCESS · CDD exceptional direct access"| fls["Flash Driver (Fls)"]
+    fls["Flash Driver (Fls)"] -.->|"CALLBACK_TO · Job completion notification"| fee["Flash EEPROM Emulation (Fee)"]
 ```
 
 ## Related Nodes

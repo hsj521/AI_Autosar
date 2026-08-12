@@ -32,6 +32,12 @@ Application Layer
 
 用原子软件组件封装应用行为；Runnable Entity 通过端口和 RTE 与其他组件或服务交互，不直接依赖具体 ECU 硬件。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| outgoing -> | `DEPENDS_ON` | [Runtime Environment (RTE)](../02_RTE/RTE.md) | VFB / port contract | Application | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_RTE.pdf) |
+
 ## Upper Layer Dependency
 
 - [[Application_Software|Application Software]] ([Application Software](../00_Architecture/Application_Software.md))
@@ -92,8 +98,7 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     swc["Software Component (SWC)"]
-    application["Application Software"] --> swc
-    swc --> rte["Runtime Environment (RTE)"]
+    swc["Software Component (SWC)"] -->|"DEPENDS_ON · VFB / port contract"| rte["Runtime Environment (RTE)"]
 ```
 
 ## Related Nodes

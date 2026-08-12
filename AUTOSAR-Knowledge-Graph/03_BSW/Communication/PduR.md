@@ -31,6 +31,17 @@ BSW / Communication Services
 
 按静态路由表在上层通信模块与通信接口/传输协议之间转发 I-PDU，不解释信号语义。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [Communication (Com)](Com.md) | I-PDU signal routing | Signal I-PDU | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_COM.pdf) |
+| <- incoming | `DEPENDS_ON` | [Diagnostic Communication Manager (Dcm)](../Diagnostic/Dcm.md) | Diagnostic request / response | Diagnostic TP | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf) |
+| outgoing -> | `DEPENDS_ON` | [CAN Interface (CanIf)](CanIf.md) | IF route / signal I-PDU | CAN signal | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PDURouter.pdf) |
+| outgoing -> | `DEPENDS_ON` | [CAN Transport Layer (CanTp)](CanTp.md) | TP route / diagnostic N-SDU | CAN diagnostic | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PDURouter.pdf) |
+| outgoing -> | `DEPENDS_ON` | [LIN Interface (LinIf)](LinIf.md) | IF route / LIN I-PDU | LIN signal | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PDURouter.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Socket Adaptor (SoAd)](SoAd.md) | IF/TP route / socket PDU | Ethernet | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf) |
+
 ## Upper Layer Dependency
 
 - [[Com|Communication (Com)]] ([Communication (Com)](Com.md))
@@ -41,7 +52,7 @@ BSW / Communication Services
 - [[CanIf|CAN Interface (CanIf)]] ([CAN Interface (CanIf)](CanIf.md))
 - [[CanTp|CAN Transport Layer (CanTp)]] ([CAN Transport Layer (CanTp)](CanTp.md))
 - [[LinIf|LIN Interface (LinIf)]] ([LIN Interface (LinIf)](LinIf.md))
-- [[EthIf|Ethernet Interface (EthIf)]] ([Ethernet Interface (EthIf)](EthIf.md))
+- [[SoAd|Socket Adaptor (SoAd)]] ([Socket Adaptor (SoAd)](SoAd.md))
 
 ## Configuration
 
@@ -92,7 +103,7 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 - [[CanIf|CAN Interface (CanIf)]] ([CAN Interface (CanIf)](CanIf.md))
 - [[CanTp|CAN Transport Layer (CanTp)]] ([CAN Transport Layer (CanTp)](CanTp.md))
 - [[LinIf|LIN Interface (LinIf)]] ([LIN Interface (LinIf)](LinIf.md))
-- [[EthIf|Ethernet Interface (EthIf)]] ([Ethernet Interface (EthIf)](EthIf.md))
+- [[SoAd|Socket Adaptor (SoAd)]] ([Socket Adaptor (SoAd)](SoAd.md))
 
 ## Interrupt and Callback Flow
 
@@ -107,12 +118,12 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     pdur["PDU Router (PduR)"]
-    com["Communication (Com)"] --> pdur
-    dcm["Diagnostic Communication Manager (Dcm)"] --> pdur
-    pdur --> canif["CAN Interface (CanIf)"]
-    pdur --> cantp["CAN Transport Layer (CanTp)"]
-    pdur --> linif["LIN Interface (LinIf)"]
-    pdur --> ethif["Ethernet Interface (EthIf)"]
+    com["Communication (Com)"] -->|"DEPENDS_ON · I-PDU signal routing"| pdur["PDU Router (PduR)"]
+    dcm["Diagnostic Communication Manager (Dcm)"] -->|"DEPENDS_ON · Diagnostic request / response"| pdur["PDU Router (PduR)"]
+    pdur["PDU Router (PduR)"] -->|"DEPENDS_ON · IF route / signal I-PDU"| canif["CAN Interface (CanIf)"]
+    pdur["PDU Router (PduR)"] -->|"DEPENDS_ON · TP route / diagnostic N-SDU"| cantp["CAN Transport Layer (CanTp)"]
+    pdur["PDU Router (PduR)"] -->|"DEPENDS_ON · IF route / LIN I-PDU"| linif["LIN Interface (LinIf)"]
+    pdur["PDU Router (PduR)"] -->|"DEPENDS_ON · IF/TP route / socket PDU"| soad["Socket Adaptor (SoAd)"]
 ```
 
 ## Related Nodes
@@ -122,7 +133,7 @@ flowchart TD
 - [[CanIf|CAN Interface (CanIf)]] ([CAN Interface (CanIf)](CanIf.md))
 - [[CanTp|CAN Transport Layer (CanTp)]] ([CAN Transport Layer (CanTp)](CanTp.md))
 - [[LinIf|LIN Interface (LinIf)]] ([LIN Interface (LinIf)](LinIf.md))
-- [[EthIf|Ethernet Interface (EthIf)]] ([Ethernet Interface (EthIf)](EthIf.md))
+- [[SoAd|Socket Adaptor (SoAd)]] ([Socket Adaptor (SoAd)](SoAd.md))
 
 ## Sources
 

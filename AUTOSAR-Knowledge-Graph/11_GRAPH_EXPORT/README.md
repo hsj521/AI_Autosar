@@ -23,7 +23,7 @@ summary: "nodes.csv 和 edges.csv 的 Neo4j 导入说明。"
 ## Files
 
 - `nodes.csv` 使用 `id:ID(Entity)` 和 `:LABEL`，包含 Module、API、Concept、FlowStep。
-- `edges.csv` 使用 `:START_ID(Entity)`、`:END_ID(Entity)`、`:TYPE`。
+- `edges.csv` 使用 `:START_ID(Entity)`、`:END_ID(Entity)`、`:TYPE`，并保留 `label`、`profile`、`description` 与 evidence。
 - CSV 编码为 UTF-8 with BOM，兼容 Excel；Neo4j 可直接识别 UTF-8。
 
 ## Full Import

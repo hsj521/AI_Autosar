@@ -93,6 +93,14 @@ api:dio:dio-readport:5cd2150f,Dio_ReadPort,Entity;API,api,MCAL / I/O Drivers,R22
 api:dio:dio-writechannel:af0b3845,Dio_WriteChannel,Entity;API,api,MCAL / I/O Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DIODriver.pdf
 api:dio:dio-writechannelgroup:7453532c,Dio_WriteChannelGroup,Entity;API,api,MCAL / I/O Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DIODriver.pdf
 api:dio:dio-writeport:42a078c1,Dio_WritePort,Entity;API,api,MCAL / I/O Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DIODriver.pdf
+api:eth:eth-getcontrollermode:edc2c23c,Eth_GetControllerMode,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
+api:eth:eth-getphysaddr:6b63f4aa,Eth_GetPhysAddr,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
+api:eth:eth-init:51998539,Eth_Init,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
+api:eth:eth-mainfunction:38902598,Eth_MainFunction,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
+api:eth:eth-providetxbuffer:61022490,Eth_ProvideTxBuffer,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
+api:eth:eth-receive:f39bfa87,Eth_Receive,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
+api:eth:eth-setcontrollermode:7ae96189,Eth_SetControllerMode,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
+api:eth:eth-transmit:bf3b2e8b,Eth_Transmit,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
 api:ethif:ethif-ctrlmodeindication:bfc4410b,EthIf_CtrlModeIndication,Entity;API,api,BSW / Communication Hardware Abstraction,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf
 api:ethif:ethif-getcontrollermode:e6c0ad78,EthIf_GetControllerMode,Entity;API,api,BSW / Communication Hardware Abstraction,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf
 api:ethif:ethif-getphysaddr:201f818e,EthIf_GetPhysAddr,Entity;API,api,BSW / Communication Hardware Abstraction,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf
@@ -141,6 +149,15 @@ api:gpt:gpt-setmode:be912c2d,Gpt_SetMode,Entity;API,api,MCAL / I/O Drivers,R22-1
 api:gpt:gpt-starttimer:756905ac,Gpt_StartTimer,Entity;API,api,MCAL / I/O Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_GPTDriver.pdf
 api:gpt:gpt-stoptimer:7de4452a,Gpt_StopTimer,Entity;API,api,MCAL / I/O Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_GPTDriver.pdf
 api:gpt:gptnotification:9633bc34,<GptNotification>,Entity;API,api,MCAL / I/O Drivers,R22-11,Configured callback/API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_GPTDriver.pdf
+api:iohwab:iohwab-call-operation:f92ea1a4,IoHwAb_Call_<operation>,Entity;API,api,BSW / I/O Hardware Abstraction,R22-11,Project/Vendor-specific generated API,https://www.autosar.org/standards/classic-platform/
+api:iohwab:iohwab-read-signal:b235408b,IoHwAb_Read_<signal>,Entity;API,api,BSW / I/O Hardware Abstraction,R22-11,Project/Vendor-specific generated API,https://www.autosar.org/standards/classic-platform/
+api:iohwab:iohwab-write-signal:f101c646,IoHwAb_Write_<signal>,Entity;API,api,BSW / I/O Hardware Abstraction,R22-11,Project/Vendor-specific generated API,https://www.autosar.org/standards/classic-platform/
+api:lin:lin-checkwakeup:f86c4186,Lin_CheckWakeup,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf
+api:lin:lin-getstatus:1a3dd8a2,Lin_GetStatus,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf
+api:lin:lin-gotosleep:110b551c,Lin_GoToSleep,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf
+api:lin:lin-init:ece419ad,Lin_Init,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf
+api:lin:lin-sendframe:328efd87,Lin_SendFrame,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf
+api:lin:lin-wakeup:c8810141,Lin_Wakeup,Entity;API,api,MCAL / Communication Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf
 api:linif:linif-deinitchannel:740a4c18,LinIf_DeInitChannel,Entity;API,api,BSW / Communication Hardware Abstraction,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf
 api:linif:linif-gotosleep:6ba36269,LinIf_GotoSleep,Entity;API,api,BSW / Communication Hardware Abstraction,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf
 api:linif:linif-headerindication:6b247241,LinIf_HeaderIndication,Entity;API,api,BSW / Communication Hardware Abstraction,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf
@@ -236,6 +253,15 @@ api:rte:rte-read-port-data:f2a91ad4,Rte_Read_<port>_<data>,Entity;API,api,Runtim
 api:rte:rte-start:7e82c9e3,Rte_Start,Entity;API,api,Runtime Environment,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_RTE.pdf
 api:rte:rte-stop:3df4b1c1,Rte_Stop,Entity;API,api,Runtime Environment,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_RTE.pdf
 api:rte:rte-write-port-data:98ae1e6d,Rte_Write_<port>_<data>,Entity;API,api,Runtime Environment,R22-11,AUTOSAR-generated API pattern,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_RTE.pdf
+api:soad:soad-closesocon:0f0293da,SoAd_CloseSoCon,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
+api:soad:soad-iftransmit:a3427dcb,SoAd_IfTransmit,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
+api:soad:soad-init:291948bc,SoAd_Init,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
+api:soad:soad-mainfunction:337f5006,SoAd_MainFunction,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
+api:soad:soad-opensocon:2dabc93c,SoAd_OpenSoCon,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
+api:soad:soad-rxindication:eb2630d7,SoAd_RxIndication,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
+api:soad:soad-tcpipevent:4d5c8513,SoAd_TcpIpEvent,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
+api:soad:soad-tptransmit:ddef06f1,SoAd_TpTransmit,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
+api:soad:soad-txconfirmation:81001788,SoAd_TxConfirmation,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
 api:spi:spi-asynctransmit:2dfba44c,Spi_AsyncTransmit,Entity;API,api,MCAL / I/O Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SPIHandlerDriver.pdf
 api:spi:spi-cancel:7c320bf9,Spi_Cancel,Entity;API,api,MCAL / I/O Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SPIHandlerDriver.pdf
 api:spi:spi-deinit:c638c88f,Spi_DeInit,Entity;API,api,MCAL / I/O Drivers,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SPIHandlerDriver.pdf
@@ -256,7 +282,15 @@ api:swc:rte-irvread-runnable-irv:bf88ccca,Rte_IrvRead_<runnable>_<irv>,Entity;AP
 api:swc:rte-irvwrite-runnable-irv:4e2a3926,Rte_IrvWrite_<runnable>_<irv>,Entity;API,api,Application Layer,R22-11,AUTOSAR-generated API pattern,https://www.autosar.org/standards/classic-platform/
 api:swc:rte-read-port-data:fe8b3803,Rte_Read_<port>_<data>,Entity;API,api,Application Layer,R22-11,AUTOSAR-generated API pattern,https://www.autosar.org/standards/classic-platform/
 api:swc:rte-write-port-data:9f7f8efd,Rte_Write_<port>_<data>,Entity;API,api,Application Layer,R22-11,AUTOSAR-generated API pattern,https://www.autosar.org/standards/classic-platform/
+api:tcpip:tcpip-bind:bc20fb87,TcpIp_Bind,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf
+api:tcpip:tcpip-getsocket:22bb3946,TcpIp_GetSocket,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf
+api:tcpip:tcpip-init:e27c65ca,TcpIp_Init,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf
+api:tcpip:tcpip-mainfunction:e625527d,TcpIp_MainFunction,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf
+api:tcpip:tcpip-tcpconnect:23ec03e8,TcpIp_TcpConnect,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf
+api:tcpip:tcpip-tcptransmit:94de59f3,TcpIp_TcpTransmit,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf
+api:tcpip:tcpip-udptransmit:ff8d14d0,TcpIp_UdpTransmit,Entity;API,api,BSW / Communication Services,R22-11,Standard AUTOSAR API,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf
 concept:application,Application Software,Entity;Concept,concept,Application Layer,R22-11,,https://www.autosar.org/standards/classic-platform/
+concept:ecu-abstraction,ECU Abstraction Layer,Entity;Concept,concept,BSW / ECU Abstraction Layer,R22-11,,https://www.autosar.org/standards/classic-platform/
 concept:hardware,Microcontroller Hardware,Entity;Concept,concept,Hardware,R22-11,,https://www.autosar.org/standards/classic-platform/
 concept:mcal-layer,Microcontroller Abstraction Layer,Entity;Concept,concept,MCAL,R22-11,,https://www.autosar.org/standards/classic-platform/
 concept:service-layer,Service Layer,Entity;Concept,concept,BSW / Services,R22-11,,https://www.autosar.org/standards/classic-platform/
@@ -267,8 +301,8 @@ flow:can-rx-interrupt-poll:1af14cba,CAN RX interrupt/poll,Entity;FlowStep,flow-s
 flow:com-receivesignal-or-optimized-rte-buffer:7e9dfb37,Com_ReceiveSignal or optimized RTE buffer,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
 flow:com-signal-buffer:8128259a,Com signal buffer,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
 flow:dem-query-or-swc-application-service:9bc078bb,Dem query or SWC application service,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
-flow:ecu-abstraction-service:d382d18c,ECU Abstraction service,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
 flow:flash-hardware:c8327bf1,Flash hardware,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
+flow:iohwab-project-service:fec86ebc,IoHwAb project service,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
 flow:rte-event-os-task-activation:1f062fd5,RTE event / OS Task activation,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
 flow:rte-swc-completion:993f47da,RTE/SWC completion,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
 flow:signal-value-returned-to-swc:6e7bb35b,Signal value returned to SWC,Entity;FlowStep,flow-step,Cross-layer,R22-11,,https://www.autosar.org/standards/classic-platform/
@@ -284,11 +318,13 @@ module:com,Communication (Com),Entity;Module,module,BSW / Communication Services
 module:dcm,Diagnostic Communication Manager (Dcm),Entity;Module,module,BSW / Diagnostic Services,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf
 module:dem,Diagnostic Event Manager (Dem),Entity;Module,module,BSW / Diagnostic Services,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf
 module:dio,DIO Driver (Dio),Entity;Module,module,MCAL / I/O Drivers,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DIODriver.pdf
-module:ecu-abstraction,ECU Abstraction Layer,Entity;Module,module,BSW / ECU Abstraction Layer,R22-11,,https://www.autosar.org/standards/classic-platform/
+module:eth,Ethernet Driver (Eth),Entity;Module,module,MCAL / Communication Drivers,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetDriver.pdf
 module:ethif,Ethernet Interface (EthIf),Entity;Module,module,BSW / Communication Hardware Abstraction,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_EthernetInterface.pdf
 module:fee,Flash EEPROM Emulation (Fee),Entity;Module,module,BSW / Memory Hardware Abstraction,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_FlashEEPROMEmulation.pdf
 module:fls,Flash Driver (Fls),Entity;Module,module,BSW / Memory Drivers (MCAL),R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_FlashDriver.pdf
 module:gpt,GPT Driver (Gpt),Entity;Module,module,MCAL / I/O Drivers,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_GPTDriver.pdf
+module:iohwab,I/O Hardware Abstraction (IoHwAb),Entity;Module,module,BSW / I/O Hardware Abstraction,R22-11,,https://www.autosar.org/standards/classic-platform/
+module:lin,LIN Driver (Lin),Entity;Module,module,MCAL / Communication Drivers,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINDriver.pdf
 module:linif,LIN Interface (LinIf),Entity;Module,module,BSW / Communication Hardware Abstraction,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_LINInterface.pdf
 module:mcu,MCU Driver (Mcu),Entity;Module,module,MCAL / Microcontroller Drivers,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_MCUDriver.pdf
 module:memif,Memory Abstraction Interface (MemIf),Entity;Module,module,BSW / Memory Hardware Abstraction,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_MemoryAbstractionInterface.pdf
@@ -298,5 +334,7 @@ module:pdur,PDU Router (PduR),Entity;Module,module,BSW / Communication Services,
 module:port,Port Driver (Port),Entity;Module,module,MCAL / I/O Drivers,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PortDriver.pdf
 module:pwm,PWM Driver (Pwm),Entity;Module,module,MCAL / I/O Drivers,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PWMDriver.pdf
 module:rte,Runtime Environment (RTE),Entity;Module,module,Runtime Environment,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_RTE.pdf
+module:soad,Socket Adaptor (SoAd),Entity;Module,module,BSW / Communication Services,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SocketAdaptor.pdf
 module:spi,SPI Handler/Driver (Spi),Entity;Module,module,MCAL / I/O Drivers,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_SPIHandlerDriver.pdf
 module:swc,Software Component (SWC),Entity;Module,module,Application Layer,R22-11,,https://www.autosar.org/standards/classic-platform/
+module:tcpip,TCP/IP Stack (TcpIp),Entity;Module,module,BSW / Communication Services,R22-11,,https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_TcpIp.pdf

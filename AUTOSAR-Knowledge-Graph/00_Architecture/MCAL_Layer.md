@@ -25,12 +25,7 @@ summary: "以标准驱动 API 隔离 MCU 外设和寄存器差异。"
 
 ## Connected Modules
 
-- [[LinIf|LIN Interface (LinIf)]] ([LIN Interface (LinIf)](../03_BSW/Communication/LinIf.md))
-- [[EthIf|Ethernet Interface (EthIf)]] ([Ethernet Interface (EthIf)](../03_BSW/Communication/EthIf.md))
-- [[CDD|Complex Device Driver (CDD)]] ([Complex Device Driver (CDD)](../06_CDD/CDD.md))
-- [[ECU_Abstraction|ECU Abstraction Layer]] ([ECU Abstraction Layer](../04_ECU_Abstraction/ECU_Abstraction.md))
-- [[Port|Port Driver (Port)]] ([Port Driver (Port)](../05_MCAL/Port.md))
-- [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](../03_BSW/OS/AUTOSAR_OS.md))
+- 无。
 
 ## Boundary
 

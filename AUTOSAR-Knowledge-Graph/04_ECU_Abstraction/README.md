@@ -22,3 +22,4 @@ summary: "04_ECU_Abstraction 目录索引。"
 ## Pages
 
 - [[ECU_Abstraction|ECU Abstraction]] ([文件](ECU_Abstraction.md))
+- [[IoHwAb|IoHwAb]] ([文件](IoHwAb.md))

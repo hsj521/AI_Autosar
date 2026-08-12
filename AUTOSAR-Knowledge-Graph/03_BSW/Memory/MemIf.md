@@ -31,6 +31,13 @@ BSW / Memory Hardware Abstraction
 
 以 device index 将 NvM 请求分派给 Fee 或 Ea，为上层提供统一异步 block 存储接口。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [NVRAM Manager (NvM)](NvM.md) | Logical block dispatch | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_NVRAMManager.pdf) |
+| outgoing -> | `DEPENDS_ON` | [Flash EEPROM Emulation (Fee)](Fee.md) | Flash EEPROM device | Storage | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_MemoryAbstractionInterface.pdf) |
+
 ## Upper Layer Dependency
 
 - [[NvM|NVRAM Manager (NvM)]] ([NVRAM Manager (NvM)](NvM.md))
@@ -93,8 +100,8 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     memif["Memory Abstraction Interface (MemIf)"]
-    nvm["NVRAM Manager (NvM)"] --> memif
-    memif --> fee["Flash EEPROM Emulation (Fee)"]
+    nvm["NVRAM Manager (NvM)"] -->|"DEPENDS_ON · Logical block dispatch"| memif["Memory Abstraction Interface (MemIf)"]
+    memif["Memory Abstraction Interface (MemIf)"] -->|"DEPENDS_ON · Flash EEPROM device"| fee["Flash EEPROM Emulation (Fee)"]
 ```
 
 ## Related Nodes

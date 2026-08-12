@@ -31,6 +31,15 @@ BSW / Communication Hardware Abstraction
 
 抽象一个或多个 CAN Driver，为 PduR/CanTp 等上层提供统一 L-PDU 发送、接收、控制器和收发器状态接口。
 
+## Architecture Relationships
+
+| Direction | Type | Peer | Label | Profile | Evidence |
+|---|---|---|---|---|---|
+| <- incoming | `DEPENDS_ON` | [PDU Router (PduR)](PduR.md) | IF route / signal I-PDU | CAN signal | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_PDURouter.pdf) |
+| <- incoming | `DEPENDS_ON` | [CAN Transport Layer (CanTp)](CanTp.md) | CAN N-PDU transport | CAN diagnostic | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANTransportLayer.pdf) |
+| outgoing -> | `DEPENDS_ON` | [CAN Driver (Can)](../../05_MCAL/Can.md) | CAN L-PDU / controller | CAN | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANInterface.pdf) |
+| <- incoming | `CALLBACK_TO` | [CAN Driver (Can)](../../05_MCAL/Can.md) | Rx / Tx / Bus-Off indication | CAN callback | [AUTOSAR official evidence](https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_CANDriver.pdf) |
+
 ## Upper Layer Dependency
 
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](PduR.md))
@@ -102,9 +111,10 @@ API 分类规则见 [[API_CLASSIFICATION|API Classification]] ([API Classificati
 ```mermaid
 flowchart TD
     canif["CAN Interface (CanIf)"]
-    pdur["PDU Router (PduR)"] --> canif
-    cantp["CAN Transport Layer (CanTp)"] --> canif
-    canif --> can["CAN Driver (Can)"]
+    pdur["PDU Router (PduR)"] -->|"DEPENDS_ON · IF route / signal I-PDU"| canif["CAN Interface (CanIf)"]
+    cantp["CAN Transport Layer (CanTp)"] -->|"DEPENDS_ON · CAN N-PDU transport"| canif["CAN Interface (CanIf)"]
+    canif["CAN Interface (CanIf)"] -->|"DEPENDS_ON · CAN L-PDU / controller"| can["CAN Driver (Can)"]
+    can["CAN Driver (Can)"] -.->|"CALLBACK_TO · Rx / Tx / Bus-Off indication"| canif["CAN Interface (CanIf)"]
 ```
 
 ## Related Nodes

@@ -23,7 +23,7 @@ summary: "SWC 经受控抽象访问底层 SPI 的推荐架构。"
 
 ## Recommended Path
 
-SWC -> generated `Rte_Call_<port>_<operation>()` -> IoHwAb/ECU Abstraction service -> `Spi_SetupEB()`/`Spi_AsyncTransmit()` -> SPI hardware -> configured notification -> service -> RTE/SWC。
+SWC -> generated `Rte_Call_<port>_<operation>()` -> project/vendor IoHwAb service -> `Spi_SetupEB()`/`Spi_AsyncTransmit()` -> SPI hardware -> configured notification -> IoHwAb -> RTE/SWC。
 
 ## Why Not Direct
 

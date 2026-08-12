@@ -45,6 +45,16 @@ REQUIRED_CONTROLS = [
     'id="filterExposes"',
     'id="filterFlowsTo"',
     'id="fitButton"',
+    'id="fitSelectionButton"',
+    'id="zoomValue"',
+    'id="focusBar"',
+    'id="exitFocusButton"',
+    'id="apiDetailSelect"',
+    'id="miniMap"',
+    'id="tracePanel"',
+    'id="tracePreviousButton"',
+    'id="traceNextButton"',
+    'id="hoverPreview"',
     'id="exportButton"',
     'id="fullscreenButton"',
 ]
@@ -238,6 +248,9 @@ def checkDataFiles(errors: list[str]) -> tuple[int, int, int, int]:
         errors.append("meta.nodeCount mismatch")
     if meta.get("edgeCount") != len(edges):
         errors.append("meta.edgeCount mismatch")
+    actualApiCount = sum(node.get("type") == "api" for node in nodes)
+    if meta.get("apiCount") != actualApiCount:
+        errors.append("meta.apiCount mismatch")
 
     # check document paths
     for node in nodes:
@@ -294,7 +307,7 @@ def checkHtml(errors: list[str]) -> None:
     for label in ("架构泳道", "关系星云", "调用瀑布", "影响波纹"):
         if label not in html:
             errors.append(f"HTML missing redesigned layout label: {label}")
-    if '<meta name="theme-color" content="#0a0e17">' not in html:
+    if '<meta name="theme-color" content="#090d14">' not in html:
         errors.append("HTML theme color must match the dark site background")
 
     # check no fetch() in app.js
@@ -317,7 +330,6 @@ def checkAppJs(errors: list[str]) -> None:
         "keepCanvasZoomGesture",
         "getAutomaticLayoutElements",
         "positionLayoutAnchors",
-        "centerLayoutViewport",
         "placeApiSatellites",
         "pointOnOrbit",
         "setLayoutPresentation",
@@ -328,6 +340,19 @@ def checkAppJs(errors: list[str]) -> None:
         "applyVisibility",
         "updateStats",
         "focusNode",
+        "fitAll",
+        "fitSelection",
+        "fitElements",
+        "restoreCamera",
+        "getLOD",
+        "applyLOD",
+        "getLocalGraph",
+        "enterFocusMode",
+        "exitFocusMode",
+        "drawMiniMap",
+        "startTrace",
+        "showTraceStep",
+        "showHoverPreview",
         "expandModule",
         "collapseModule",
         "isPathEdgeEnabled",
@@ -421,8 +446,11 @@ def checkAppJs(errors: list[str]) -> None:
         "edge.impact-edge",
         "node-hover",
         "runLayout('orbit')",
-        "cy.fit(cy.elements(':visible')",
-        "minReadableZoom",
+        "ZOOM_LOD",
+        "ZOOM_LIMITS",
+        "MOTION",
+        "requestAnimationFrame",
+        "getCameraObstructions",
         "getLayoutZoomFloor(layoutName)",
         "underlay-opacity",
         "edge.profile === 'I/O'",
@@ -450,11 +478,11 @@ def checkCss(errors: list[str]) -> None:
         return
     css = cssFile.read_text(encoding="utf-8")
     requiredVars = [
-        "--bg-page: #0a0e17",
-        "--bg-panel: #0f1521",
+        "--bg-page: #090d14",
+        "--bg-panel: #101722",
         "--text-primary: #e8ecf4",
-        "--color-module: #7c9cff",
-        "--color-api: #70d6a3",
+        "--color-module: #78a7ff",
+        "--color-api: #61d7c4",
     ]
     for var in requiredVars:
         if var not in css:
@@ -482,7 +510,7 @@ def checkCss(errors: list[str]) -> None:
     for token in ("@keyframes orbit-breathe", "@keyframes orbit-core-pulse"):
         if token not in css:
             errors.append(f"styles.css missing restrained orbital motion: {token}")
-    for token in ("fractalNoise", "backdrop-filter: blur", "radial-gradient(ellipse 80% 54%"):
+    for token in (".camera-dock", ".mini-map-shell", ".focus-bar", ".trace-panel", ".hover-preview", "radial-gradient(ellipse 80% 54%"):
         if token not in css:
             errors.append(f"styles.css missing dark-site visual treatment: {token}")
     if "background-size: 24px 24px" in css:
