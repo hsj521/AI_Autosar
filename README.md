@@ -21,7 +21,7 @@ python tools/validate_knowledge_graph.py
 
 ### 交互式知识图谱
 
-打开 `viewer/index.html` 即可使用画布优先的 **Architecture Atlas** 交互式 AUTOSAR 知识网络：
+打开 [Architecture Atlas](viewer/index.html) 即可离线浏览 29 个模块。首屏按层展示模块、直接依赖和 API 来源，支持六条示例依赖链回放。点击“关系图谱”进入完整画布。详见[查看器使用说明](viewer/README.md)。
 
 - 直接双击 `viewer/index.html` 离线使用，或启动本地 HTTP 服务：
   ```powershell
@@ -31,7 +31,7 @@ python tools/validate_knowledge_graph.py
 - 339 个节点、376 条关系的可拖拽、缩放、搜索图谱
 - 搜索模块、API、流程步骤并自动定位
 - 双击节点进入 1-hop Focus；支持 Upstream、Downstream、Related 与面包屑返回
-- 五种深空布局：行星轨道、架构泳道、关系星云、调用瀑布、影响波纹
+- 六种布局，包括信号布线、行星轨道、架构泳道、关系星云、调用瀑布、影响波纹
 - 路径分析：输入起点和终点，以可逐步播放的 Trace 展示最短路径
 - 节点/边详情面板：类型、分层、文档链接、上下游关系
 - Architecture Radar、20%–250% Camera、Zoom LOD、PNG 导出、全屏与响应式布局
@@ -54,7 +54,7 @@ python tools/validate_knowledge_graph.py
 ├── viewer/                        # 交互式 Cytoscape.js 知识网图（离线可用）
 │   ├── index.html                 # 主页面
 │   ├── app.js                     # 图谱引擎
-│   ├── styles.css                 # 深色行星轨道主题
+│   ├── styles.css                 # 关系图谱主题
 │   ├── data/graph-data.js         # 图数据（window.AUTOSAR_GRAPH）
 │   ├── data/graph-data.json       # 图数据（调试/分析用）
 │   └── vendor/cytoscape.min.js    # Cytoscape.js 3.34.0

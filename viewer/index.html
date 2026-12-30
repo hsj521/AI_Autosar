@@ -7,13 +7,14 @@
     <meta name="description" content="AUTOSAR Classic R22-11 交互式工程知识网图">
     <title>AUTOSAR Architecture Atlas</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="atlas.css">
 </head>
 <body>
     <a class="skip-link" href="#graph">跳到知识图谱</a>
     <div class="app-shell">
         <header class="topbar">
             <div class="brand-block">
-                <span class="brand-index">A/22</span>
+                <span class="brand-index">CP</span>
                 <div>
                     <p class="eyebrow">AUTOSAR CLASSIC · R22-11</p>
                     <h1>Architecture Atlas</h1>
@@ -68,6 +69,10 @@
                 </div>
 
                 <nav class="tool-rail" aria-label="图谱工具">
+                    <button class="rail-button" type="button" id="openAtlas" title="架构总览">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+                        <span>总览</span>
+                    </button>
                     <button class="rail-button" type="button" data-open-panel="controlPanel" title="筛选与路径">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
                         <span>探索</span>
@@ -105,8 +110,8 @@
                         <label class="select-field" for="apiDetailSelect">
                             <span>API Detail</span>
                             <select id="apiDetailSelect">
-                                <option value="hidden">Hidden</option>
-                                <option value="selected" selected>Selected Module</option>
+                                <option value="hidden" selected>收起 API</option>
+                                <option value="selected">当前模块</option>
                                 <option value="related">Related Modules</option>
                                 <option value="all">All APIs</option>
                             </select>
@@ -145,7 +150,8 @@
                 <div class="graph-toolbar" aria-label="视图操作">
                     <label for="layoutSelect">布局</label>
                     <select id="layoutSelect">
-                        <option value="orbit" selected>行星轨道</option>
+                        <option value="circuit" selected>信号布线</option>
+                        <option value="orbit">行星轨道</option>
                         <option value="semantic">架构泳道</option>
                         <option value="cose">关系星云</option>
                         <option value="breadthfirst">调用瀑布</option>
@@ -186,16 +192,17 @@
                         <button id="zoomInButton" type="button" aria-label="放大">+</button>
                     </div>
                     <div class="fit-control">
-                        <button id="fitSelectionButton" type="button">Fit Selection</button>
-                        <button id="fitButton" type="button">Fit All</button>
+                        <button id="fitSelectionButton" type="button">适配选中</button>
+                        <button id="fitButton" type="button">适配全图</button>
                     </div>
                 </section>
 
+                <nav id="traceRoute" aria-label="跳转到路径节点" hidden></nav>
                 <section id="tracePanel" class="trace-panel" aria-label="Trace Mode" hidden>
                     <span class="trace-mode-label">TRACE MODE</span>
-                    <button id="tracePreviousButton" type="button">← Previous</button>
+                    <button id="tracePreviousButton" type="button">← 上一步</button>
                     <output id="traceStepValue">0 / 0</output>
-                    <button id="traceNextButton" type="button">Next →</button>
+                    <button id="traceNextButton" type="button">下一步 →</button>
                     <button id="traceCloseButton" class="trace-close" type="button" aria-label="关闭 Trace">×</button>
                 </section>
 
@@ -210,6 +217,7 @@
                     <strong>图引擎未载入</strong><p>请确认 `viewer/vendor/cytoscape.min.js` 存在，然后刷新页面。</p>
                 </div>
 
+                <div id="wireKey"><span>入边</span><span>出边</span><b>悬停追线 · 双击聚焦</b></div>
                 <div id="graphHint" class="graph-hint"><span>拖动画布</span><i></i><span>滚轮缩放</span><i></i><span>双击进入 Focus</span><i></i><span>F 适配全图</span></div>
             </section>
         </main>
@@ -224,6 +232,30 @@
     <noscript>此知识网图需要启用 JavaScript。</noscript>
     <script src="vendor/cytoscape.min.js"></script>
     <script src="data/graph-data.js"></script>
+    <dialog id="atlas" aria-label="架构总览">
+        <header>
+            <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="#69e0cd" d="M1 13 20 3l19 10-19 10z"/><path fill="none" stroke="#69e0cd" stroke-width="3" d="m2 20 18 10 18-10M2 27l18 10 18-10"/></svg>
+            <strong>Architecture Atlas</strong>
+            <small>CLASSIC  /  R22-11</small>
+            <div id="lookup">
+                <input type="search" placeholder="搜索模块或 API" aria-label="搜索模块或 API" autocomplete="off">
+                <kbd>Ctrl K</kbd>
+                <div id="matches" hidden></div>
+            </div>
+            <button id="network">关系图谱 ↗</button>
+        </header>
+        <main>
+            <section>
+                <div class="atlasTitle"><h2>架构总览</h2><span id="counts"></span></div>
+                <div id="routes" aria-label="示例依赖链"></div>
+                <div id="chain"></div>
+                <div id="stack"></div>
+                <div id="legend"><span>实色 · 当前模块</span><span>描边 · 直接依赖关系</span><span>编号 · 示例依赖顺序</span></div>
+            </section>
+            <aside id="inspector" tabindex="-1"></aside>
+        </main>
+    </dialog>
+    <script src="atlas.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

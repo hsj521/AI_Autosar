@@ -1018,3 +1018,71 @@ kbd {
         transition-duration: .01ms !important;
     }
 }
+
+/* 布线视图与架构总览共用色彩。 */
+.graph-stage.circuit-mode {
+    background: radial-gradient(#263647 0.9px, transparent 1px) 0 0 / 22px 22px, #0b111a;
+}
+.brand-block .brand-index { background: #143739; color: #75e5ce; box-shadow: none; border: 1px solid #307a76; }
+#wireKey {
+    position: absolute;
+    z-index: 3;
+    left: 96px;
+    top: 25px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: #c5a0ff;
+    font-size: 13px;
+    pointer-events: none;
+}
+#wireKey span::before { content: '⟶'; margin-right: 7px; }
+#wireKey span + span { color: #62e9ce; }
+#wireKey b { color: #94a9c3; font-weight: 400; }
+.graph-stage:has(#focusBar:not([hidden])) #wireKey,
+.graph-stage:has(#controlPanel.is-open) #wireKey { display: none; }
+@media (max-width: 900px) { #wireKey { display: none; } }
+.graph-stage:has(#focusBar:not([hidden])) .graph-toolbar,
+.graph-stage:has(#focusBar:not([hidden])) .mini-map-shell,
+.graph-stage:has(#tracePanel:not([hidden])) .mini-map-shell { display: none; }
+@media (min-width: 960px) {
+    .graph-stage .hover-preview {
+        left: 86px !important;
+        top: auto !important;
+        bottom: 90px;
+        border-radius: 9px;
+        border-color: #35526a;
+        background: #101d2bf5;
+    }
+}
+#traceRoute {
+    position: absolute;
+    z-index: 12;
+    left: 86px;
+    top: 20px;
+    max-width: calc(100% - 140px);
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 5px;
+    background: #111d2c;
+    border: 1px solid #304058;
+    border-radius: 10px;
+    scrollbar-width: thin;
+}
+.details-open #traceRoute { max-width: calc(100% - 470px); }
+#traceRoute button {
+    border: 0;
+    background: transparent;
+    color: #bccde0;
+    font: 600 14px var(--font-mono);
+    white-space: nowrap;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+#traceRoute button:hover { background: #2a405b; }
+#traceRoute [aria-current="step"] { background: #ffca80; color: #112030; }
+.graph-stage:has(#traceRoute:not([hidden])) :is(.graph-toolbar, #wireKey, #contextActions, .camera-dock) { display: none; }
+@media (max-width: 900px) {
+    #graphStage #traceRoute { left: 65px; top: 10px; max-width: calc(100% - 78px); }
+}

@@ -127,7 +127,7 @@
         focus: null,
         focusHistory: [],
         trace: null,
-        apiDetail: 'selected',
+        apiDetail: 'hidden',
         cameraSnapshot: null
     };
 
@@ -763,7 +763,7 @@
             {
                 selector: '.focus-dimmed',
                 style: {
-                    'opacity': 0.08
+                    'opacity': 0.035, 'events': 'no'
                 }
             },
             {
@@ -867,6 +867,114 @@
                     'target-arrow-color': '#FFB35C',
                     'z-index': 640
                 }
+            },
+            {
+                selector: 'node.circuit-chip',
+                style: {
+                    'shape': 'round-rectangle', 'width': 112, 'height': 48,
+                    'background-fill': 'solid', 'background-color': '#142334',
+                    'background-opacity': 1, 'border-width': 2, 'border-style': 'solid',
+                    'border-color': 'data(tint)', 'border-opacity': 0.8,
+                    'label': 'data(shortName)', 'color': 'data(tint)',
+                    'text-valign': 'center', 'text-halign': 'center', 'text-margin-y': 0,
+                    'text-background-opacity': 0, 'text-border-width': 0, 'text-wrap': 'none',
+                    'font-family': 'Consolas, monospace', 'font-weight': 700, 'font-size': 24,
+                    'underlay-opacity': 0, 'transition-duration': 0
+                }
+            },
+            {
+                selector: 'node.circuit-chip.atlas-anchor',
+                style: {
+                    'border-width': 0, 'background-opacity': 0, 'font-size': 17,
+                    'font-weight': 500, 'width': 144
+                }
+            },
+            {
+                selector: 'node.circuit-chip.atlas-core',
+                style: { 'width': 138, 'height': 74, 'background-color': '#392c24' }
+            },
+            {
+                selector: 'edge.circuit-edge',
+                style: {
+                    'curve-style': 'round-taxi', 'taxi-direction': 'horizontal',
+                    'taxi-turn': '50%', 'taxi-turn-min-distance': 10, 'taxi-radius': 16,
+                    'target-arrow-shape': 'triangle', 'arrow-scale': 1.18,
+                    'width': 2.8, 'label': '', 'source-label': ''
+                }
+            },
+            {
+                selector: 'edge.circuit-edge[type="DEPENDS_ON"]',
+                style: { 'line-color': '#7996bd', 'target-arrow-color': '#a2bfde' }
+            },
+            {
+                selector: 'edge.circuit-edge[target="concept:hardware"]',
+                style: {
+                    'taxi-turn': '41%', 'line-color': '#bf9268', 'target-arrow-color': '#ffd299'
+                }
+            },
+            {
+                selector: 'edge.circuit-edge[source="module:cdd"][target="concept:hardware"]',
+                style: { 'taxi-direction': 'vertical', 'taxi-turn': '17%', 'line-color': '#efa37e' }
+            },
+            {
+                selector: 'edge.circuit-edge[source="module:rte"][target="module:nvm"]',
+                style: { 'taxi-turn': '23%' }
+            },
+            {
+                selector: 'edge.circuit-edge[source="module:iohwab"][target="module:spi"], edge.circuit-edge[source="module:iohwab"][target="module:port"]',
+                style: { 'taxi-turn': '66%' }
+            },
+            {
+                selector: 'edge.circuit-edge[source="module:cdd"][target="module:fls"]',
+                style: { 'taxi-turn': '74%' }
+            },
+            {
+                selector: 'edge.circuit-edge[source="module:cantp"]',
+                style: { 'taxi-turn': '72%' }
+            },
+            {
+                selector: 'edge.focus-member[type="EXPOSES"]',
+                style: { 'curve-style': 'round-taxi', 'taxi-direction': 'horizontal', 'taxi-turn': '53%' }
+            },
+            {
+                selector: 'node.focus-member[type="api"]',
+                style: {
+                    'shape': 'round-rectangle', 'width': 322, 'height': 54,
+                    'background-color': '#173533', 'border-color': '#5bb7a1',
+                    'border-width': 1.5, 'text-valign': 'center', 'text-margin-y': 0,
+                    'font-size': 16, 'text-max-width': 305, 'text-overflow-wrap': 'anywhere',
+                    'text-background-opacity': 0
+                }
+            },
+            {
+                selector: 'edge.circuit-edge.edge-label-focus, edge.circuit-edge:selected',
+                style: { 'label': 'data(label)', 'width': 4, 'z-index': 990 }
+            },
+            {
+                selector: '.wire-faded',
+                style: { 'opacity': 0.18 }
+            },
+            {
+                selector: 'edge.wire-in, edge.wire-out',
+                style: {
+                    'width': 4, 'line-color': '#62e9ce', 'target-arrow-color': '#62e9ce',
+                    'line-opacity': 1, 'opacity': 1, 'z-index': 680
+                }
+            },
+            {
+                selector: 'edge.circuit-edge.trace-current',
+                style: { 'line-color': '#ffc476', 'target-arrow-color': '#ffc476', 'width': 5 }
+            },
+            {
+                selector: 'edge.wire-in',
+                style: { 'line-color': '#c5a0ff', 'target-arrow-color': '#c5a0ff' }
+            },
+            {
+                selector: 'node.circuit-chip:selected, node.circuit-chip.node-hover, node.circuit-chip.trace-current',
+                style: {
+                    'background-color': 'data(tint)', 'color': '#0b1420',
+                    'border-color': '#ffffff', 'border-width': 3, 'z-index': 999
+                }
             }
         ];
     }
@@ -888,6 +996,51 @@
                 };
             });
         });
+    }
+
+    function circuitLabel(node) {
+        if (node.type === 'module') return node.name.match(/\(([^)]+)\)$/)?.[1] || node.name;
+        return {
+            'concept:hardware': 'Hardware', 'concept:mcal-layer': 'MCAL',
+            'concept:application': 'Application', 'concept:service-layer': 'Services',
+            'concept:ecu-abstraction': 'ECU Abstraction'
+        }[node.id] || node.name;
+    }
+
+    function circuitTint(node) {
+        if (node.id === 'concept:hardware') return '#ffd6a1';
+        if (node.type === 'concept') return '#94a9c3';
+        if (node.layer?.includes('MCAL')) return '#ffc480';
+        if (node.layer?.includes('Abstraction')) return '#94b9ff';
+        if (node.id === 'module:swc') return '#c6adff';
+        if (node.id === 'module:rte') return '#72d7ff';
+        if (node.id === 'module:cdd') return '#ffa3c4';
+        return '#6ce1c7';
+    }
+
+    function calculateCircuitPositions() {
+        // 同一通道共用纵坐标，预留分支走线和接口展开空间。
+        const grid = {
+            swc: [0, 4], rte: [1, 4], com: [2, 4], pdur: [3, 4],
+            os: [1, 2], dcm: [3, 2], dem: [4, 2], nvm: [5, 1],
+            memif: [6, 1], fee: [7, 1], cantp: [5, 3],
+            canif: [7, 4], linif: [7, 5], ethif: [7, 6],
+            soad: [5, 6], tcpip: [6, 6], iohwab: [4, 8], cdd: [6, 2]
+        };
+        ['mcu', 'fls', 'spi', 'port', 'can', 'lin', 'eth', 'adc', 'dio', 'pwm', 'gpt']
+            .forEach((name, index) => { grid[name] = [8, index]; });
+        const positions = {};
+        const put = (id, x, y) => { positions[id] = { x: x * 175, y: y * 86 }; };
+        Object.entries(grid).forEach(([name, coords]) => put('module:' + name, ...coords));
+        put('concept:hardware', 9.45, 5);
+        put('concept:application', 0, 0);
+        put('concept:service-layer', 3, 0);
+        put('concept:ecu-abstraction', 6.7, 0);
+        put('concept:mcal-layer', 9.45, 0);
+        allNodes.filter(n => n.type === 'flow-step').forEach((node, index) =>
+            put(node.id, index % 8 * 1.35, 12 + Math.floor(index / 8) * 2));
+        placeApiSatellites(positions, 150, 110, 8);
+        return positions;
     }
 
     function pointOnOrbit(center, radiusX, radiusY, angleDegrees) {
@@ -1056,12 +1209,17 @@
         var focusBar = document.getElementById('focusBar');
         var legend = document.querySelector('.graph-legend');
         var result = {
-            top: focusBar && !focusBar.hidden ? 62 : 54,
+            top: focusBar && !focusBar.hidden ? 108 : 54,
             right: 222,
             bottom: tracePanel && !tracePanel.hidden ? 82 : 34,
             left: 84
         };
 
+        if (tracePanel && !tracePanel.hidden) result.top = 78;
+        if (isMobile) {
+            result.left = 12;
+            result.right = 12;
+        }
         if (controlPanel && controlPanel.classList.contains('is-open')) {
             result.left = isMobile ? Math.min(window.innerWidth - 28, 402) : 424;
         }
@@ -1070,6 +1228,7 @@
                 result.bottom = Math.max(result.bottom, Math.round(window.innerHeight * 0.58));
             } else {
                 result.right = 370;
+                if (viewState.focus) result.bottom = 96;
             }
         }
         if (legend && legend.open && legend.offsetParent && cy) {
@@ -1156,7 +1315,7 @@
     }
 
     function fitAll(animate) {
-        var elements = getVisibleElements();
+        var elements = viewState.focus ? viewState.focus.elements : getVisibleElements();
         if (!elements || elements.empty()) { return; }
         fitElements(elements, { padding: 28, animate: animate });
     }
@@ -1305,7 +1464,7 @@
 
     function saveCamera() {
         if (!cy) { return null; }
-        return { zoom: cy.zoom(), pan: cy.pan() };
+        return { zoom: cy.zoom(), pan: { ...cy.pan() } };
     }
 
     function restoreCamera(snapshot) {
@@ -1356,7 +1515,7 @@
     function isProtectedByContext(element) {
         return element.selected() || element.hasClass('focus-member') ||
             element.hasClass('path-node') || element.hasClass('path-edge') ||
-            element.hasClass('trace-current');
+            element.hasClass('trace-current') || element.hasClass('trace-future') || element.hasClass('trace-past');
     }
 
     function applyLOD(nextLOD, force) {
@@ -1390,7 +1549,7 @@
                         viewState.apiDetail !== 'hidden';
                     var isPathApi = node.hasClass('path-node') || node.hasClass('trace-current') ||
                         node.hasClass('trace-past') || node.hasClass('trace-future');
-                    if (!isPathApi && !isContextApi) {
+                    if (!isProtectedByContext(node) && !isPathApi && !isContextApi) {
                         node.addClass('lod-hidden');
                         node.style('display', 'none');
                     }
@@ -1460,7 +1619,10 @@
             var nextFrontier = cy.collection();
             frontier.forEach(function (node) {
                 node.connectedEdges().forEach(function (edge) {
-                    var canFollow = mode === 'both' ||
+                    if (mode === 'apis' && edge.data('type') !== 'EXPOSES') return;
+                    if (mode !== 'apis' && edge.data('type') === 'EXPOSES' && viewState.apiDetail === 'hidden' &&
+                        centerNode.data('type') !== 'api') return;
+                    var canFollow = mode === 'apis' || mode === 'both' ||
                         (mode === 'in' && edge.data('target') === node.id()) ||
                         (mode === 'out' && edge.data('source') === node.id());
                     if (!canFollow) { return; }
@@ -1512,6 +1674,30 @@
         focusBar.hidden = false;
     }
 
+    // 局部视图独立排版，退出时恢复手工拖动过的位置。
+    let overviewPositions;
+    function arrangeNeighborhood(center, elements, direction) {
+        const origin = { ...overviewPositions.get(center.id()) };
+        const left = [];
+        const right = [];
+        elements.nodes().forEach(item => {
+            if (item.id() === center.id()) return;
+            const incoming = direction === 'apis' ? left.length <= right.length : item.edgesTo(center).length > 0;
+            (incoming ? left : right).push(item);
+        });
+        center.position(origin);
+        [left, right].forEach((items, side) => {
+            const wide = items.some(item => item.data('type') === 'api') || center.data('type') === 'api';
+            items.sort((a, b) => a.data('name').localeCompare(b.data('name'), 'en'));
+            items.forEach((item, index) => {
+                item.position({
+                    x: origin.x + (side ? 1 : -1) * (wide ? 440 : 305),
+                    y: origin.y + (index - (items.length - 1) / 2) * (wide ? 76 : 98)
+                });
+            });
+        });
+    }
+
     function enterFocusMode(nodeId, direction, depth, skipHistory) {
         if (!cy) { return; }
         if (viewState.trace) { clearPath(); }
@@ -1519,6 +1705,8 @@
         if (!node || node.empty()) { return; }
         if (!viewState.focus) {
             viewState.cameraSnapshot = saveCamera();
+            overviewPositions = new Map();
+            cy.nodes().forEach(item => overviewPositions.set(item.id(), { ...item.position() }));
         } else if (!skipHistory) {
             viewState.focusHistory.push({
                 nodeId: viewState.focus.nodeId,
@@ -1528,15 +1716,22 @@
         }
 
         cy.batch(function () {
-            cy.elements().removeClass('focus-member focus-dimmed');
+            cy.elements().removeClass('focus-member focus-dimmed wire-in wire-out node-hover');
         });
         viewState.focus = null;
         applyVisibility();
         viewState.selectedNodeId = nodeId;
         syncApiDetailMode(nodeId);
 
+        lightWires();
         var localElements = getLocalGraph(node, depth || 1, direction || 'both');
         cy.batch(function () {
+            cy.$(':selected').unselect();
+            arrangeNeighborhood(node, localElements, direction);
+            localElements.edges().forEach(edge => {
+                if (edge.target().id() === nodeId) edge.addClass('wire-in');
+                if (edge.source().id() === nodeId) edge.addClass('wire-out');
+            });
             cy.elements().addClass('focus-dimmed');
             localElements.removeClass('focus-dimmed').addClass('focus-member');
             localElements.forEach(function (element) {
@@ -1562,9 +1757,13 @@
 
     function exitFocusMode(shouldRestoreCamera) {
         if (!cy || !viewState.focus) { return; }
-        cy.elements().removeClass('focus-member focus-dimmed');
+        cy.elements().removeClass('focus-member focus-dimmed wire-in wire-out node-hover');
         viewState.focus = null;
         viewState.focusHistory = [];
+        closeDetailsPanel();
+        cy.nodes().positions(item => overviewPositions.get(item.id()));
+        overviewPositions = null;
+        if (viewState.apiDetail !== 'all') expandedModules = {};
         applyVisibility();
         updateFocusUi();
         updateContextActions();
@@ -1767,7 +1966,7 @@
     }
 
     function positionLayoutAnchors(layoutName) {
-        if (!cy || layoutName === 'orbit' || layoutName === 'semantic') { return; }
+        if (!cy || layoutName === 'circuit' || layoutName === 'orbit' || layoutName === 'semantic') { return; }
         var moduleNodes = cy.nodes('[type="module"]').filter(function (node) {
             return node.visible();
         });
@@ -1955,15 +2154,15 @@
     function setLayoutPresentation(layoutName) {
         var isOrbit = layoutName === 'orbit';
         var stage = document.getElementById('graphStage');
-        var stageModes = ['orbit-mode', 'semantic-mode', 'cose-mode', 'breadthfirst-mode', 'concentric-mode'];
+        var stageModes = ['circuit-mode', 'orbit-mode', 'semantic-mode', 'cose-mode', 'breadthfirst-mode', 'concentric-mode'];
         if (stage) {
             stage.classList.remove.apply(stage.classList, stageModes);
             stage.classList.add(layoutName + '-mode');
         }
         if (!cy) { return; }
 
-        cy.nodes().removeClass('atlas-planet atlas-core atlas-anchor orbit-planet orbit-core orbit-anchor node-hover');
-        cy.edges().removeClass('atlas-edge orbit-edge semantic-edge force-edge force-label-primary hierarchy-edge impact-edge');
+        cy.nodes().removeClass('circuit-chip atlas-planet atlas-core atlas-anchor orbit-planet orbit-core orbit-anchor node-hover');
+        cy.edges().removeClass('circuit-edge atlas-edge orbit-edge semantic-edge force-edge force-label-primary hierarchy-edge impact-edge');
         cy.nodes('[type="module"]').addClass('atlas-planet');
         cy.getElementById('concept:hardware').addClass('atlas-core');
         cy.nodes('[type="concept"]').forEach(function (node) {
@@ -1971,6 +2170,7 @@
         });
 
         var layoutEdgeClass = {
+            circuit: 'circuit-edge',
             orbit: 'orbit-edge',
             semantic: 'semantic-edge',
             cose: 'force-edge',
@@ -1986,6 +2186,9 @@
         });
         if (layoutName === 'cose') {
             updateForceLayoutLabels();
+        }
+        if (layoutName === 'circuit') {
+            cy.nodes('.atlas-planet, .atlas-core, .atlas-anchor').addClass('circuit-chip');
         }
         if (isOrbit) {
             cy.nodes('[type="module"]').addClass('orbit-planet');
@@ -2003,6 +2206,7 @@
     function runLayout(layoutName) {
         if (!cy) { return; }
 
+        lightWires();
         var previousLayoutRun = activeLayoutRun;
         activeLayoutRun = null;
         if (previousLayoutRun && typeof previousLayoutRun.stop === 'function') {
@@ -2019,6 +2223,12 @@
         var automaticElements = getAutomaticLayoutElements(visibleElements);
 
         switch (layoutName) {
+            case 'circuit':
+                // 隐藏接口和流程也需要坐标，供后续搜索与回放使用。
+                layoutRun = cy.elements().layout({
+                    name: 'preset', positions: calculateCircuitPositions(), fit: false, animate: false
+                });
+                break;
             case 'orbit':
                 var orbitPositions = calculateOrbitPositions();
                 layoutRun = visibleElements.layout({
@@ -2203,6 +2413,7 @@
             updateForceLayoutLabels();
         }
 
+        if (viewState.trace) getTraceElements().data('_visible', true);
         if (viewState.focus && viewState.focus.elements) {
             viewState.focus.elements.forEach(function (element) {
                 element.data('_visible', true);
@@ -2485,6 +2696,9 @@
 
     function updateTraceControls() {
         var panel = document.getElementById('tracePanel');
+        const routeBar = document.getElementById('traceRoute');
+        routeBar.hidden = !viewState.trace;
+        if (!viewState.trace) routeBar.replaceChildren();
         var previousButton = document.getElementById('tracePreviousButton');
         var nextButton = document.getElementById('traceNextButton');
         var output = document.getElementById('traceStepValue');
@@ -2502,6 +2716,21 @@
         output.textContent = step + ' / ' + total;
         previousButton.disabled = step <= 1;
         nextButton.disabled = step >= total;
+        if (!routeBar.childElementCount) {
+            viewState.trace.nodeIds.forEach((id, index) => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.textContent = circuitLabel(nodeById[id]);
+                item.title = nodeById[id].name;
+                item.onclick = () => showTraceStep(index, true);
+                routeBar.append(item);
+            });
+        }
+        Array.from(routeBar.children).forEach((item, index) => {
+            item.setAttribute('aria-current', index === step - 1 ? 'step' : 'false');
+        });
+        const active = routeBar.children[step - 1];
+        routeBar.scrollLeft = active.offsetLeft - (routeBar.clientWidth - active.offsetWidth) / 2;
     }
 
     function showTraceStep(index, moveCamera) {
@@ -2543,9 +2772,13 @@
     }
 
     function startTrace(path, edgeIds) {
+        const previousCamera = viewState.focus ? viewState.cameraSnapshot : saveCamera();
         if (viewState.focus) { exitFocusMode(false); }
+        lightWires();
+        document.getElementById('traceRoute').replaceChildren();
         clearTraceTimers();
         viewState.trace = {
+            camera: previousCamera,
             nodeIds: path.slice(),
             edgeIds: edgeIds.slice(),
             index: 0
@@ -2553,7 +2786,8 @@
         cy.batch(function () {
             cy.nodes().addClass('dimmed');
             cy.edges().addClass('dimmed');
-            getTraceElements().removeClass('dimmed').addClass('trace-future');
+            getTraceElements().removeClass('dimmed').addClass('trace-future')
+                .data('_visible', true);
         });
 
         var revealItems = [];
@@ -2654,6 +2888,10 @@
             cy.edges('.dimmed').removeClass('dimmed');
             cy.elements().removeClass('trace-current trace-past trace-future');
         });
+        if (viewState.trace) {
+            closeDetailsPanel();
+            restoreCamera(viewState.trace.camera);
+        }
         viewState.trace = null;
         updateTraceControls();
         updateContextActions();
@@ -2686,7 +2924,7 @@
 
         var isModule = data.type === 'module';
         var moduleId = data.id;
-        var isExpanded = expandedModules[moduleId];
+        var isExpanded = viewState.focus?.direction === 'apis' || expandedModules[moduleId];
         var hasApis = apiByParent[moduleId] && apiByParent[moduleId].length > 0;
         var apiCount = hasApis ? apiByParent[moduleId].length : 0;
 
@@ -2727,16 +2965,16 @@
             if (parentNode) { parentName = parentNode.name; }
             html += '<div class="detail-field"><span class="field-label">所属模块</span><span class="field-value">' + escapeHtml(parentName || data.parentModule) + '</span></div>';
         }
-        html += '<div class="detail-field"><span class="field-label">入边</span><span class="field-value">' + inEdges.length + '</span></div>';
-        html += '<div class="detail-field"><span class="field-label">出边</span><span class="field-value">' + outEdges.length + '</span></div>';
+        html += '<div class="detail-field"><span class="field-label">全部入边</span><span class="field-value">' + inEdges.length + '</span></div>';
+        html += '<div class="detail-field"><span class="field-label">全部出边</span><span class="field-value">' + outEdges.length + '</span></div>';
         if (edgeTypeStr) {
             html += '<div class="detail-field"><span class="field-label">关系</span><span class="field-value">' + escapeHtml(edgeTypeStr) + '</span></div>';
         }
         if (isModule) {
             html += '<div class="detail-metrics">';
             html += '<div><strong>' + apiCount + '</strong><span>APIs</span></div>';
-            html += '<div><strong>' + inEdges.length + '</strong><span>Upstream</span></div>';
-            html += '<div><strong>' + outEdges.length + '</strong><span>Downstream</span></div>';
+            html += '<div><strong>' + inEdges.filter(e => e.source().data('type') === 'module').length + '</strong><span>上游模块</span></div>';
+            html += '<div><strong>' + outEdges.filter(e => e.target().data('type') === 'module').length + '</strong><span>下游模块</span></div>';
             html += '</div>';
         }
         html += '</div>';
@@ -2779,6 +3017,7 @@
         html += '</div>';
 
         panel.innerHTML = html;
+        panel.scrollTop = 0;
         openDetailsPanel();
         bindDetailsClose();
 
@@ -2786,6 +3025,14 @@
         var expandBtn = document.getElementById('detailExpandBtn');
         if (expandBtn) {
             expandBtn.addEventListener('click', function () {
+                if (viewState.focus?.direction === 'apis') {
+                    focusBack();
+                    return;
+                }
+                if (viewState.focus || (document.getElementById('layoutSelect').value === 'circuit' && !expandedModules[moduleId])) {
+                    enterFocusMode(moduleId, 'apis', 1);
+                    return;
+                }
                 if (expandedModules[moduleId]) {
                     collapseModule(moduleId);
                 } else {
@@ -2816,7 +3063,7 @@
         panel.querySelectorAll('.adjacent-list button[data-node-id]').forEach(function (button) {
             button.addEventListener('click', function () {
                 var nid = button.getAttribute('data-node-id');
-                focusNode(nid);
+                focusNode(nid, true);
             });
         });
     }
@@ -2869,6 +3116,7 @@
         html += '</div>';
 
         panel.innerHTML = html;
+        panel.scrollTop = 0;
         openDetailsPanel();
         bindDetailsClose();
     }
@@ -3039,17 +3287,17 @@
         hoverTimer = setTimeout(function () {
             hoverTimer = null;
             var data = node.data();
-            var incoming = node.incomers('edge').length;
-            var outgoing = node.outgoers('edge').length;
+            var incoming = node.incomers('edge:visible').length;
+            var outgoing = node.outgoers('edge:visible').length;
             var apiCount = apiByParent[data.id] ? apiByParent[data.id].length : 0;
             var html = '<strong>' + escapeHtml(data.name) + '</strong>';
             if (data.layer) { html += '<span>' + escapeHtml(data.layer) + '</span>'; }
             html += '<small>';
             if (data.type === 'module') { html += apiCount + ' APIs · '; }
-            html += incoming + ' upstream · ' + outgoing + ' downstream</small>';
+            html += incoming + ' 入边 · ' + outgoing + ' 出边</small>';
             html += '<em>双击进入 Focus</em>';
             preview.innerHTML = html;
-            preview.style.left = Math.min(clientX + 16, window.innerWidth - 286) + 'px';
+            preview.style.left = Math.max(8, Math.min(clientX + 16, window.innerWidth - 286)) + 'px';
             preview.style.top = Math.min(clientY + 14, window.innerHeight - 154) + 'px';
             preview.hidden = false;
         }, 180);
@@ -3116,12 +3364,31 @@
     /* ==========================================================
        Set up all event handlers
        ========================================================== */
+    let litElements;
+    function lightWires(node) {
+        cy.batch(() => {
+            if (litElements) litElements.removeClass('wire-faded wire-in wire-out');
+            litElements = null;
+            if (!node || viewState.trace || viewState.focus) return;
+            litElements = getVisibleElements();
+            litElements.difference(node.closedNeighborhood()).addClass('wire-faded');
+            node.incomers('edge').intersection(litElements).addClass('wire-in');
+            node.outgoers('edge').intersection(litElements).addClass('wire-out');
+        });
+    }
+
     function setupEvents() {
         /* --- Node click --- */
         cy.on('tap', 'node', function (evt) {
             var node = evt.target;
+            hideHoverPreview();
+            if (viewState.focus && !node.hasClass('focus-member')) return;
+            if (viewState.focus && viewState.focus.nodeId !== node.id()) {
+                enterFocusMode(node.id(), 'both', 1);
+                return;
+            }
             viewState.selectedNodeId = node.id();
-            syncApiDetailMode(node.id());
+            if (!viewState.focus) syncApiDetailMode(node.id());
             updateContextActions();
             renderNodeDetails(node);
             scheduleMiniMap();
@@ -3153,11 +3420,13 @@
 
         /* --- 延迟预览避免密集节点上的 tooltip 闪烁。 --- */
         cy.on('mouseover', 'node', function (evt) {
+            lightWires(evt.target);
             evt.target.addClass('node-hover');
             showHoverPreview(evt.target, evt.originalEvent);
         });
 
         cy.on('mouseout', 'node', function (evt) {
+            lightWires();
             evt.target.removeClass('node-hover');
             hideHoverPreview();
         });
@@ -3187,7 +3456,7 @@
         /* --- 双击进入局部图，API 展开由详情面板显式控制。 --- */
         cy.on('dbltap', 'node', function (evt) {
             hideHoverPreview();
-            enterFocusMode(evt.target.id(), 'both', 1);
+            if (!viewState.focus) enterFocusMode(evt.target.id(), 'both', 1);
         });
 
         /* --- Search input --- */
@@ -3245,6 +3514,7 @@
 
         /* --- Global keyboard shortcuts --- */
         document.addEventListener('keydown', function (evt) {
+            if (document.getElementById('atlas').open) { return; }
             var editable = isEditableTarget(evt.target);
             var commandSearch = (evt.ctrlKey || evt.metaKey) && evt.key.toLowerCase() === 'k';
             if ((evt.key === '/' && !editable) || commandSearch) {
@@ -3257,6 +3527,11 @@
                 evt.preventDefault();
                 if (evt.shiftKey) { fitSelection(); }
                 else { fitAll(true); }
+            }
+            if (evt.target.tagName === 'SELECT') return;
+            if (viewState.trace && ['ArrowLeft', 'ArrowRight'].includes(evt.key)) {
+                evt.preventDefault();
+                showTraceStep(viewState.trace.index + (evt.key === 'ArrowRight' ? 1 : -1), true);
             }
             if (evt.key === 'Escape' && viewState.trace) {
                 evt.preventDefault();
@@ -3392,13 +3667,13 @@
             document.getElementById('filterExposes').checked = true;
             document.getElementById('filterFlowsTo').checked = true;
             expandedModules = {};
-            viewState.apiDetail = 'selected';
-            document.getElementById('apiDetailSelect').value = 'selected';
+            viewState.apiDetail = 'hidden';
+            document.getElementById('apiDetailSelect').value = 'hidden';
             if (viewState.focus) { exitFocusMode(false); }
             applyVisibility();
             clearPath();
-            document.getElementById('layoutSelect').value = 'orbit';
-            runLayout('orbit');
+            document.getElementById('layoutSelect').value = 'circuit';
+            runLayout('circuit');
         });
 
         /* --- Show all APIs --- */
@@ -3519,6 +3794,8 @@
                 data: {
                     id: n.id,
                     name: n.name,
+                    shortName: circuitLabel(n),
+                    tint: circuitTint(n),
                     type: n.type,
                     layer: n.layer || '',
                     classification: n.classification || '',
@@ -3584,7 +3861,7 @@
         showGraphHint();
 
         // run default layout
-        runLayout('orbit');
+        runLayout('circuit');
     }
 
     /* ==========================================================
@@ -3628,6 +3905,17 @@
             if (loadingEl2) { loadingEl2.style.display = 'none'; }
         }
     }
+
+    document.addEventListener('atlasNavigate', function (event) {
+        clearPath();
+        closeDetailsPanel();
+        setPanelOpen('controlPanel', false);
+        if (event.detail.path) {
+            startTrace(event.detail.path, event.detail.edges);
+        } else {
+            focusNode(event.detail.id, true);
+        }
+    });
 
     // wait for DOM + scripts
     if (document.readyState === 'loading') {

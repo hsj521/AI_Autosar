@@ -16,6 +16,8 @@ REQUIRED_FILES = [
     VIEWER / "index.html",
     VIEWER / "styles.css",
     VIEWER / "app.js",
+    VIEWER / "atlas.js",
+    VIEWER / "atlas.css",
     VIEWER / "README.md",
     VIEWER / "THIRD_PARTY_NOTICES.md",
     DATA_FILE,
@@ -24,6 +26,12 @@ REQUIRED_FILES = [
     VIEWER / "vendor" / "LICENSE-cytoscape.txt",
 ]
 REQUIRED_CONTROLS = [
+    'id="atlas"',
+    'id="openAtlas"',
+    'id="inspector"',
+    'id="stack"',
+    'src="atlas.js"',
+    'href="atlas.css"',
     'id="graph"',
     'id="orbitBackdrop"',
     'id="orbitSystem"',
@@ -302,8 +310,8 @@ def checkHtml(errors: list[str]) -> None:
         errors.append("HTML missing graph-data.js script tag")
     if 'src="app.js"' not in html:
         errors.append("HTML missing app.js script tag")
-    if '<option value="orbit" selected>' not in html:
-        errors.append("HTML missing default planetary orbit layout option")
+    if '<option value="circuit" selected>' not in html:
+        errors.append("HTML missing default circuit layout option")
     for label in ("架构泳道", "关系星云", "调用瀑布", "影响波纹"):
         if label not in html:
             errors.append(f"HTML missing redesigned layout label: {label}")
@@ -445,7 +453,10 @@ def checkAppJs(errors: list[str]) -> None:
         "edge.hierarchy-edge",
         "edge.impact-edge",
         "node-hover",
-        "runLayout('orbit')",
+        "runLayout('circuit')",
+        "calculateCircuitPositions",
+        "edge.circuit-edge",
+        "node.circuit-chip",
         "ZOOM_LOD",
         "ZOOM_LIMITS",
         "MOTION",
