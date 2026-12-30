@@ -85,7 +85,7 @@
     var cy = null;
     var searchIndex = [];
     var selectedSearchIdx = -1;
-    var FORCE_LAYOUT_LABEL_LIMIT = 5;
+    let chainView;
     var activeLayoutRun = null;
     var orbitBackdropFrame = null;
     var miniMapFrame = null;
@@ -100,12 +100,6 @@
         overview: 0.45,
         architecture: 0.85,
         engineering: 1.5
-    };
-    /* 调用瀑布专用放宽阈值：全图缩放下仍保留调用细节 */
-    var ZOOM_LOD_BREADTHFIRST = {
-        overview: 0.30,
-        architecture: 0.55,
-        engineering: 1.0
     };
     var ZOOM_LIMITS = {
         min: 0.2,
@@ -280,7 +274,7 @@
                     'border-color': '#0A0E17'
                 }
             },
-            /* ---- 五种布局共享的深空节点材质 ---- */
+            /* ---- 轨道基础节点材质 ---- */
             {
                 selector: 'node.atlas-planet[type="module"]',
                 style: {
@@ -347,58 +341,45 @@
             },
             /* ---- 行星轨道专属强调 ---- */
             {
-                selector: 'node.orbit-planet[type="module"]',
+                selector: 'node.orbit-planet, node.orbit-core, node.orbit-anchor',
                 style: {
-                    'background-fill': 'radial-gradient',
-                    'background-gradient-stop-colors': '#DCE5FF #7C9CFF #304A9A',
-                    'background-gradient-stop-positions': '0% 58% 100%',
-                    'border-width': 4,
-                    'border-color': '#DCE5FF',
-                    'width': 78,
-                    'height': 78,
-                    'font-size': '21px',
-                    'text-max-width': '215px',
-                    'underlay-color': '#7C9CFF',
-                    'underlay-opacity': 0.22,
-                    'underlay-padding': 12,
-                    'underlay-shape': 'ellipse'
+                    'label': 'data(orbitLabel)',
+                    'shape': 'roundrectangle',
+                    'width': 174,
+                    'height': 76,
+                    'background-fill': 'solid',
+                    'background-color': '#101b2e',
+                    'background-opacity': 1,
+                    'border-width': 3,
+                    'border-color': 'data(orbitColor)',
+                    'color': 'data(orbitColor)',
+                    'font-family': 'Arial, sans-serif',
+                    'font-size': '35px',
+                    'font-weight': 700,
+                    'text-valign': 'center',
+                    'text-margin-y': 0,
+                    'text-wrap': 'none',
+                    'text-background-opacity': 0,
+                    'text-border-opacity': 0,
+                    'underlay-opacity': 0,
+                    'transition-duration': 0
                 }
             },
             {
                 selector: 'node.orbit-core',
                 style: {
-                    'background-fill': 'radial-gradient',
-                    'background-gradient-stop-colors': '#FFE0D5 #FF9B7A #943D35',
-                    'background-gradient-stop-positions': '0% 56% 100%',
-                    'shape': 'ellipse',
-                    'width': 100,
-                    'height': 100,
-                    'border-width': 6,
-                    'border-color': '#FFE0D5',
-                    'font-size': '17px',
-                    'font-weight': 700,
-                    'text-margin-y': 12,
-                    'underlay-color': '#FF9B7A',
-                    'underlay-opacity': 0.32,
-                    'underlay-padding': 22,
-                    'underlay-shape': 'ellipse'
+                    'background-color': '#ffb28a',
+                    'color': '#241912',
+                    'height': 94
                 }
             },
             {
                 selector: 'node.orbit-anchor',
                 style: {
-                    'background-opacity': 0.04,
-                    'background-color': '#7C9CFF',
-                    'shape': 'roundrectangle',
-                    'width': 116,
-                    'height': 26,
-                    'border-width': 1,
                     'border-style': 'dashed',
-                    'border-color': '#7C9CFF',
-                    'text-valign': 'center',
-                    'text-margin-y': 0,
-                    'font-size': '13px',
-                    'text-background-opacity': 0
+                    'background-color': '#0b111c',
+                    'font-size': '30px',
+                    'height': 62
                 }
             },
             /* ---- edges ---- */
@@ -569,60 +550,13 @@
                 selector: 'edge.orbit-edge',
                 style: {
                     'curve-style': 'unbundled-bezier',
-                    'control-point-distances': 34,
+                    'width': 3.5,
+                    'arrow-scale': 1.65,
+                    'control-point-distances': 24,
                     'control-point-weights': 0.5,
                     'font-size': '18px',
                     'text-background-padding': 6,
                     'line-opacity': 0.82
-                }
-            },
-            {
-                selector: 'edge.semantic-edge',
-                style: {
-                    'curve-style': 'taxi',
-                    'taxi-direction': 'rightward',
-                    'taxi-turn': 44,
-                    'taxi-turn-min-distance': 22
-                }
-            },
-            {
-                selector: 'edge.force-edge',
-                style: {
-                    'curve-style': 'bezier',
-                    'line-opacity': 0.58,
-                    'label': '',
-                    'source-label': ''
-                }
-            },
-            {
-                selector: 'edge.force-edge.force-label-primary',
-                style: {
-                    'label': 'data(canvasLabel)',
-                    'source-label': '',
-                    'text-background-opacity': 0.98
-                }
-            },
-            {
-                selector: 'edge.hierarchy-edge',
-                style: {
-                    'curve-style': 'taxi',
-                    'taxi-direction': 'downward',
-                    'taxi-turn': 48,
-                    'taxi-turn-min-distance': 24,
-                    'width': 3.2,
-                    'line-opacity': 0.85,
-                    'opacity': 0.92,
-                    'line-color': '#8FAEFF',
-                    'target-arrow-color': '#8FAEFF'
-                }
-            },
-            {
-                selector: 'edge.impact-edge',
-                style: {
-                    'curve-style': 'unbundled-bezier',
-                    'control-point-distances': 56,
-                    'control-point-weights': 0.5,
-                    'line-opacity': 0.72
                 }
             },
             /* ---- interaction states ---- */
@@ -635,6 +569,15 @@
                     'underlay-opacity': 0.34,
                     'underlay-padding': 16,
                     'z-index': 800
+                }
+            },
+            {
+                selector: 'node.orbit-planet.node-hover',
+                style: {
+                    'width': 174,
+                    'height': 76,
+                    'underlay-opacity': 0,
+                    'background-color': '#213655'
                 }
             },
             {
@@ -773,6 +716,14 @@
                 }
             },
             {
+                selector: 'node.focus-member[type="api"], node.focus-member[type="flow-step"], node.path-node[type="api"], node.path-node[type="flow-step"]',
+                style: {
+                    'font-size': '23px',
+                    'text-max-width': '230px',
+                    'font-weight': 600
+                }
+            },
+            {
                 selector: 'edge.focus-member',
                 style: {
                     'opacity': 0.92,
@@ -809,63 +760,7 @@
             {
                 selector: '.trace-future',
                 style: {
-                    'opacity': 0.12
-                }
-            },
-            /* ---- 调用瀑布：调用起点（SWC/DCM/OS）高亮 ---- */
-            {
-                selector: 'node.call-root',
-                style: {
-                    'background-fill': 'radial-gradient',
-                    'background-gradient-stop-colors': '#FFFFFF #8FAEFF #3D5FB8',
-                    'background-gradient-stop-positions': '0% 55% 100%',
-                    'border-width': 6,
-                    'border-color': '#FFFFFF',
-                    'underlay-color': '#6EA4FF',
-                    'underlay-opacity': 0.38,
-                    'underlay-padding': 12,
-                    'underlay-shape': 'ellipse',
-                    'z-index': 720,
-                    'transition-property': 'underlay-opacity underlay-padding',
-                    'transition-duration': '180ms'
-                }
-            },
-            {
-                selector: 'node.call-root.node-hover',
-                style: {
-                    'underlay-opacity': 0.55,
-                    'underlay-padding': 18
-                }
-            },
-            /* ---- 调用瀑布：层级渐暗（深色加深，层次可辨） ---- */
-            {
-                selector: 'node.call-depth-1',
-                style: {
-                    'opacity': 0.92
-                }
-            },
-            {
-                selector: 'node.call-depth-2',
-                style: {
-                    'opacity': 0.78
-                }
-            },
-            {
-                selector: 'node.call-depth-3',
-                style: {
-                    'opacity': 0.62
-                }
-            },
-            /* ---- 调用瀑布：roots 直接向下调用边强高亮 ---- */
-            {
-                selector: 'edge.call-primary-edge',
-                style: {
-                    'width': 4,
-                    'line-opacity': 1,
-                    'opacity': 1,
-                    'line-color': '#FFB35C',
-                    'target-arrow-color': '#FFB35C',
-                    'z-index': 640
+                    'opacity': 0.58
                 }
             }
         ];
@@ -901,6 +796,30 @@
     /* ==========================================================
        以 Hardware 为核心计算行星轨道坐标
        ========================================================== */
+    const compactScreen = window.matchMedia('(max-width: 720px)');
+
+    // 竖屏按层折行，避免横向轨道缩小后标签无法辨认。
+    function getCompactOrbitPositions() {
+        const rows = [
+            ['concept:application', 'swc', 'rte', 'os'],
+            ['concept:service-layer', 'com', 'dcm', 'dem'],
+            ['cantp', 'pdur', 'soad', 'tcpip'],
+            ['nvm', 'cdd'],
+            ['concept:ecu-abstraction', 'canif', 'linif', 'ethif'],
+            ['memif', 'fee', 'iohwab'],
+            ['concept:mcal-layer', 'can', 'lin', 'eth'],
+            ['fls', 'spi', 'adc', 'dio'],
+            ['mcu', 'port', 'gpt', 'pwm'],
+            ['concept:hardware']
+        ];
+        const positions = {};
+        rows.forEach((row, y) => row.forEach((id, x) => {
+            const key = id.startsWith('concept:') ? id : 'module:' + id;
+            positions[key] = { x: 1200 + (x - (row.length - 1) / 2) * 228, y: 160 + y * 136 };
+        }));
+        return positions;
+    }
+
     function calculateOrbitPositions() {
         var positions = {};
         var center = { x: 1200, y: 820 };
@@ -911,9 +830,9 @@
             'module:eth': [380, 280, 65],
             'module:adc': [470, 345, 170],
             'module:dio': [360, 265, 195],
-            'module:pwm': [480, 350, 218],
-            'module:gpt': [360, 265, 242],
-            'module:spi': [490, 360, 264],
+            'module:pwm': [490, 395, 226],
+            'module:gpt': [328, 265, 248],
+            'module:spi': [450, 355, 266],
             'module:fls': [360, 265, 288],
             'module:port': [490, 360, 316],
             'module:mcu': [390, 290, 344],
@@ -922,9 +841,9 @@
             'module:canif': [650, 450, 145],
             'module:linif': [650, 450, 105],
             'module:ethif': [650, 450, 65],
-            'module:memif': [650, 450, 258],
-            'module:fee': [650, 450, 285],
-            'module:iohwab': [650, 450, 205],
+            'module:memif': [700, 490, 254],
+            'module:fee': [700, 490, 288],
+            'module:iohwab': [720, 450, 207],
 
             // 服务模块构成主要的信息处理轨道。
             'module:com': [920, 620, 180],
@@ -949,9 +868,9 @@
             positions[nodeId] = pointOnOrbit(center, definition[0], definition[1], definition[2]);
         });
 
-        positions['concept:mcal-layer'] = pointOnOrbit(center, 380, 280, 18);
-        positions['concept:ecu-abstraction'] = pointOnOrbit(center, 650, 450, 20);
-        positions['concept:service-layer'] = pointOnOrbit(center, 920, 620, 24);
+        positions['concept:mcal-layer'] = pointOnOrbit(center, 380, 280, 22);
+        positions['concept:ecu-abstraction'] = pointOnOrbit(center, 650, 450, 8);
+        positions['concept:service-layer'] = pointOnOrbit(center, 920, 620, -10);
         positions['concept:application'] = pointOnOrbit(center, 1530, 960, 205);
 
         var fallbackIndex = 0;
@@ -967,80 +886,21 @@
             }
         });
 
-        placeApiSatellites(positions, 92, 52, 9);
+        if (compactScreen.matches) {
+            Object.assign(positions, getCompactOrbitPositions());
+        }
+        placeApiSatellites(positions, 130, 90, 9);
 
         var flowNodes = allNodes.filter(function (node) { return node.type === 'flow-step'; });
         flowNodes.forEach(function (node, index) {
             positions[node.id] = pointOnOrbit(
                 center,
-                1480,
-                980,
+                compactScreen.matches ? 560 : 1480,
+                compactScreen.matches ? 790 : 980,
                 12 + index * (156 / Math.max(flowNodes.length - 1, 1))
             );
         });
 
-        return positions;
-    }
-
-    function getImpactLevel(node) {
-        var nodeId = typeof node.id === 'function' ? node.id() : node.id;
-        var nodeType = typeof node.data === 'function' ? node.data('type') : node.type;
-        if (nodeId === 'concept:hardware') { return 7; }
-        if (nodeType === 'api') { return 6; }
-        if (nodeType === 'flow-step') { return 5; }
-        if (['module:can', 'module:lin', 'module:eth', 'module:fls', 'module:adc',
-            'module:dio', 'module:pwm', 'module:gpt', 'module:spi', 'module:port',
-            'module:mcu'].indexOf(nodeId) >= 0) { return 6; }
-        if (['module:canif', 'module:linif', 'module:ethif', 'module:memif',
-            'module:fee', 'module:iohwab'].indexOf(nodeId) >= 0) { return 5; }
-        if (nodeId === 'module:rte') { return 2; }
-        if (nodeId === 'module:swc') { return 1; }
-        if (nodeType === 'concept') { return 0; }
-        return 4;
-    }
-
-    function calculateImpactPositions() {
-        var positions = {};
-        var center = { x: 1200, y: 820 };
-        var ringSizes = {
-            6: [470, 330],
-            5: [730, 500],
-            4: [1010, 690],
-            3: [1190, 810],
-            2: [1320, 900],
-            1: [1500, 1010]
-        };
-        var groupedNodes = {};
-
-        positions['concept:hardware'] = center;
-        allNodes.forEach(function (node) {
-            if (node.type !== 'module') { return; }
-            var level = getImpactLevel(node);
-            if (!groupedNodes[level]) { groupedNodes[level] = []; }
-            groupedNodes[level].push(node);
-        });
-
-        Object.keys(groupedNodes).forEach(function (levelKey) {
-            var level = Number(levelKey);
-            var ring = ringSizes[level] || ringSizes[4];
-            var nodes = groupedNodes[level];
-            var angleOffset = -90 + (level % 2 === 0 ? 10 : -8);
-            nodes.forEach(function (node, index) {
-                var angle = angleOffset + index * (360 / Math.max(nodes.length, 1));
-                positions[node.id] = pointOnOrbit(center, ring[0], ring[1], angle);
-            });
-        });
-
-        placeApiSatellites(positions, 108, 62, 10);
-        var flowNodes = allNodes.filter(function (node) { return node.type === 'flow-step'; });
-        flowNodes.forEach(function (node, index) {
-            positions[node.id] = pointOnOrbit(
-                center,
-                1660,
-                1120,
-                -72 + index * (144 / Math.max(flowNodes.length - 1, 1))
-            );
-        });
         return positions;
     }
 
@@ -1056,18 +916,22 @@
         var focusBar = document.getElementById('focusBar');
         var legend = document.querySelector('.graph-legend');
         var result = {
-            top: focusBar && !focusBar.hidden ? 62 : 54,
-            right: 222,
+            top: focusBar && !focusBar.hidden ? (window.innerWidth < 1100 ? 160 : 110) : 54,
+            right: isMobile ? 0 : 84,
             bottom: tracePanel && !tracePanel.hidden ? 82 : 34,
-            left: 84
+            left: isMobile ? 0 : 84
         };
 
+        if (isMobile) {
+            result.top = focusBar && !focusBar.hidden ? 140 : 62;
+            result.bottom = 90;
+        }
         if (controlPanel && controlPanel.classList.contains('is-open')) {
             result.left = isMobile ? Math.min(window.innerWidth - 28, 402) : 424;
         }
         if (detailsPanel && detailsPanel.classList.contains('is-open')) {
             if (isMobile) {
-                result.bottom = Math.max(result.bottom, Math.round(window.innerHeight * 0.58));
+                result.bottom = Math.max(result.bottom, Math.round(cy.container().clientHeight * 0.50 + 14));
             } else {
                 result.right = 370;
             }
@@ -1155,118 +1019,13 @@
         });
     }
 
+    let fittedViewport;
+
     function fitAll(animate) {
         var elements = getVisibleElements();
         if (!elements || elements.empty()) { return; }
-        fitElements(elements, { padding: 28, animate: animate });
-    }
-
-    /* ==========================================================
-       调用瀑布（breadthfirst）：默认聚焦调用主干
-       roots（SWC/DCM/OS）+ 2 层调用子图 + 直接 API
-       ========================================================== */
-    function getCallTreeRoots() {
-        if (!cy) { return cy ? cy.collection() : null; }
-        return cy.getElementById('module:swc')
-            .union(cy.getElementById('module:dcm'))
-            .union(cy.getElementById('module:os'))
-            .intersection(getVisibleElements());
-    }
-
-    function focusCallTree() {
-        if (!cy) { fitAll(false); return; }
-        var roots = getCallTreeRoots();
-        if (!roots || roots.empty()) { fitAll(false); return; }
-
-        var focus = roots;
-        var frontier = roots;
-        var visited = {};
-        roots.forEach(function (node) { visited[node.id()] = true; });
-
-        /* BFS 收集 2 层调用子图（DEPENDS_ON / CALLS / SCHEDULES 有向下游） */
-        for (var depth = 0; depth < 1; depth++) {
-            var next = cy.collection();
-            frontier.forEach(function (node) {
-                node.outgoers('edge').forEach(function (edge) {
-                    var target = edge.target();
-                    if (!visited[target.id()] && target.data('_visible') &&
-                        ['DEPENDS_ON', 'CALLS_OR_FLOWS_TO', 'SCHEDULES_OR_ACTIVATES'].indexOf(edge.data('type')) >= 0) {
-                        visited[target.id()] = true;
-                        next = next.union(target);
-                    }
-                });
-            });
-            if (next.empty()) { break; }
-            focus = focus.union(next);
-            frontier = next;
-        }
-
-        /* 加入 roots 直接 EXPOSES 的 API（调用细节入口） */
-        var directApis = cy.collection();
-        roots.nodes().forEach(function (module) {
-            module.outgoers('edge[type="EXPOSES"]').forEach(function (edge) {
-                var api = edge.target();
-                if (api.isNode() && api.data('_visible') && !visited[api.id()]) {
-                    visited[api.id()] = true;
-                    directApis = directApis.union(api);
-                }
-            });
-        });
-        focus = focus.union(directApis);
-
-        /* 聚焦主干前先恢复元素显示，避免 LOD 隐藏影响 fit 范围 */
-        cy.batch(function () {
-            focus.forEach(function (el) {
-                el.removeClass('lod-hidden');
-                el.style('display', 'element');
-            });
-        });
-         fitElements(focus, { padding: 56, animate: false, maxZoom: 1.25 });
-    }
-
-    /* ==========================================================
-       调用瀑布层次样式：roots 高亮 + 按深度渐暗
-       ========================================================== */
-    function applyCallHierarchyStyles() {
-        if (!cy) { return; }
-        var layoutName = document.getElementById('layoutSelect') ?
-            document.getElementById('layoutSelect').value : '';
-        cy.nodes().removeClass('call-root call-depth-1 call-depth-2 call-depth-3');
-        cy.edges().removeClass('call-primary-edge');
-        if (layoutName !== 'breadthfirst') { return; }
-
-        var roots = getCallTreeRoots();
-        if (!roots || roots.empty()) { return; }
-        roots.addClass('call-root');
-
-        var frontier = roots;
-        var visited = {};
-        roots.forEach(function (node) { visited[node.id()] = 0; });
-        for (var depth = 1; depth <= 3; depth++) {
-            var next = cy.collection();
-            frontier.forEach(function (node) {
-                node.outgoers('edge[type="DEPENDS_ON"], edge[type="CALLS_OR_FLOWS_TO"], edge[type="SCHEDULES_OR_ACTIVATES"]')
-                    .forEach(function (edge) {
-                        var target = edge.target();
-                        if (target.isNode() && target.data('type') === 'module' &&
-                            visited[target.id()] === undefined && target.data('_visible')) {
-                            visited[target.id()] = depth;
-                            next = next.union(target);
-                        }
-                    });
-            });
-            if (next.empty()) { break; }
-            next.addClass('call-depth-' + depth);
-            frontier = next;
-        }
-
-        /* roots 直接向下的调用边为强高亮 */
-        var primaryEdges = cy.collection();
-        roots.nodes().forEach(function (module) {
-            module.outgoers('edge[type="CALLS_OR_FLOWS_TO"], edge[type="SCHEDULES_OR_ACTIVATES"]')
-                .forEach(function (edge) { primaryEdges = primaryEdges.union(edge); });
-        });
-        primaryEdges.addClass('call-primary-edge');
+        fittedViewport = getFitViewport(elements, compactScreen.matches ? 12 : 22);
+        applyCameraViewport(fittedViewport, animate);
     }
 
     function getTraceElements() {
@@ -1338,15 +1097,8 @@
         applyCameraViewport(viewport, true);
     }
 
-    function getActiveLodThresholds() {
-        var layoutSelect = document.getElementById('layoutSelect');
-        var layoutName = layoutSelect ? layoutSelect.value : 'orbit';
-        if (layoutName === 'breadthfirst') { return ZOOM_LOD_BREADTHFIRST; }
-        return ZOOM_LOD;
-    }
-
     function getLOD(zoom) {
-        var t = getActiveLodThresholds();
+        var t = ZOOM_LOD;
         if (zoom < t.overview) { return 'overview'; }
         if (zoom < t.architecture) { return 'architecture'; }
         if (zoom < t.engineering) { return 'engineering'; }
@@ -1356,7 +1108,7 @@
     function isProtectedByContext(element) {
         return element.selected() || element.hasClass('focus-member') ||
             element.hasClass('path-node') || element.hasClass('path-edge') ||
-            element.hasClass('trace-current');
+            element.hasClass('trace-current') || element.hasClass('trace-future') || element.hasClass('trace-past');
     }
 
     function applyLOD(nextLOD, force) {
@@ -1390,7 +1142,7 @@
                         viewState.apiDetail !== 'hidden';
                     var isPathApi = node.hasClass('path-node') || node.hasClass('trace-current') ||
                         node.hasClass('trace-past') || node.hasClass('trace-future');
-                    if (!isPathApi && !isContextApi) {
+                    if (!isPathApi && !isContextApi && !node.hasClass('focus-member')) {
                         node.addClass('lod-hidden');
                         node.style('display', 'none');
                     }
@@ -1512,6 +1264,28 @@
         focusBar.hidden = false;
     }
 
+    // API 聚焦时将直接邻居分散到四周，退出时恢复原有布局及手动拖动坐标。
+    function restoreFocusPositions() {
+        const saved = viewState.focus?.positions;
+        if (!saved) { return; }
+        cy.batch(() => saved.forEach((position, node) => node.position(position)));
+        delete viewState.focus.positions;
+    }
+
+    function arrangeApiFocus() {
+        const focus = viewState.focus;
+        if (!focus) { return; }
+        const center = cy.getElementById(focus.nodeId);
+        if (center.data('type') !== 'api') { return; }
+        const neighbors = focus.elements.nodes().not(center);
+        if (!neighbors.length || neighbors.length > 6) { return; }
+        focus.positions = new Map();
+        neighbors.positions((node, index) => {
+            focus.positions.set(node, { ...node.position() });
+            return pointOnOrbit(center.position(), 295, 180, index * 360 / neighbors.length);
+        });
+    }
+
     function enterFocusMode(nodeId, direction, depth, skipHistory) {
         if (!cy) { return; }
         if (viewState.trace) { clearPath(); }
@@ -1527,6 +1301,7 @@
             });
         }
 
+        restoreFocusPositions();
         cy.batch(function () {
             cy.elements().removeClass('focus-member focus-dimmed');
         });
@@ -1557,11 +1332,13 @@
         applyLOD(getLOD(cy.zoom()), true);
         node.select();
         renderNodeDetails(node);
-        fitElements(localElements, { padding: 42 });
+        arrangeApiFocus();
+        fitElements(localElements, { padding: compactScreen.matches ? 10 : 42, maxZoom: 1.25 });
     }
 
     function exitFocusMode(shouldRestoreCamera) {
         if (!cy || !viewState.focus) { return; }
+        restoreFocusPositions();
         cy.elements().removeClass('focus-member focus-dimmed');
         viewState.focus = null;
         viewState.focusHistory = [];
@@ -1569,7 +1346,9 @@
         updateFocusUi();
         updateContextActions();
         if (shouldRestoreCamera !== false) {
-            restoreCamera(viewState.cameraSnapshot);
+            if (compactScreen.matches) { closeDetailsPanel(); }
+            if (viewState.cameraSnapshot) { restoreCamera(viewState.cameraSnapshot); }
+            else { fitAll(false); }
         }
         viewState.cameraSnapshot = null;
     }
@@ -1727,22 +1506,6 @@
         }, true);
     }
 
-    function getLayoutZoomFloor(layoutName) {
-        return ZOOM_LIMITS.min;
-    }
-
-    function getEffectiveLayoutZoomFloor(layoutName) {
-        return getLayoutZoomFloor(layoutName);
-    }
-
-    function applyReadableZoomConstraint(layoutName) {
-        if (!cy) { return getLayoutZoomFloor(layoutName); }
-        var floor = getEffectiveLayoutZoomFloor(layoutName);
-        cy.minZoom(floor);
-        cy.maxZoom(ZOOM_LIMITS.max);
-        return floor;
-    }
-
     function keepCanvasZoomGesture(container) {
         if (!container) { return; }
         container.addEventListener('wheel', function (evt) {
@@ -1751,43 +1514,6 @@
                 evt.preventDefault();
             }
         }, { capture: true, passive: false });
-    }
-
-    function getAutomaticLayoutElements(visibleElements) {
-        return visibleElements.filter(function (element) {
-            if (element.isNode()) {
-                return element.data('type') !== 'concept' || element.id() === 'concept:hardware';
-            }
-            var source = element.source();
-            var target = element.target();
-            var sourceIsAnchor = source.data('type') === 'concept' && source.id() !== 'concept:hardware';
-            var targetIsAnchor = target.data('type') === 'concept' && target.id() !== 'concept:hardware';
-            return !sourceIsAnchor && !targetIsAnchor;
-        });
-    }
-
-    function positionLayoutAnchors(layoutName) {
-        if (!cy || layoutName === 'orbit' || layoutName === 'semantic') { return; }
-        var moduleNodes = cy.nodes('[type="module"]').filter(function (node) {
-            return node.visible();
-        });
-        if (moduleNodes.empty()) { return; }
-
-        var bounds = moduleNodes.boundingBox({ includeLabels: true });
-        var anchorIds = [
-            'concept:application',
-            'concept:service-layer',
-            'concept:ecu-abstraction',
-            'concept:mcal-layer'
-        ];
-        var horizontalStep = Math.max(260, bounds.w / Math.max(anchorIds.length - 1, 1));
-        var anchorY = bounds.y1 - (layoutName === 'breadthfirst' ? 250 : 190);
-        anchorIds.forEach(function (nodeId, index) {
-            var anchor = cy.getElementById(nodeId);
-            if (!anchor.empty() && anchor.visible()) {
-                anchor.position({ x: bounds.x1 + index * horizontalStep, y: anchorY });
-            }
-        });
     }
 
     function placeExpandedApisAroundModule(moduleNode, apiIds) {
@@ -1817,81 +1543,6 @@
         return apiNodes;
     }
 
-    /* ==========================================================
-       计算 AUTOSAR 架构泳道坐标
-       ========================================================== */
-    function calculateSemanticPositions() {
-        var positions = {};
-        var semanticScale = 1.55;
-        var modulePositions = {
-            'module:swc': [150, 340],
-            'module:rte': [360, 340],
-            'module:os': [360, 125],
-            'module:com': [570, 235],
-            'module:pdur': [770, 235],
-            'module:canif': [1120, 155],
-            'module:can': [1400, 155],
-            'module:dcm': [570, 430],
-            'module:cantp': [900, 430],
-            'module:dem': [770, 590],
-            'module:soad': [900, 315],
-            'module:tcpip': [1080, 315],
-            'module:ethif': [1240, 315],
-            'module:eth': [1400, 315],
-            'module:linif': [1120, 535],
-            'module:lin': [1400, 535],
-            'module:nvm': [770, 735],
-            'module:memif': [980, 735],
-            'module:fee': [1190, 735],
-            'module:fls': [1400, 735],
-            'module:iohwab': [770, 955],
-            'module:adc': [1110, 865],
-            'module:dio': [1280, 865],
-            'module:pwm': [1450, 865],
-            'module:gpt': [1110, 1035],
-            'module:spi': [1280, 1035],
-            'module:port': [1450, 1035],
-            'module:mcu': [1450, 1190],
-            'module:cdd': [900, 1190],
-            'concept:application': [150, 35],
-            'concept:service-layer': [570, 35],
-            'concept:ecu-abstraction': [980, 35],
-            'concept:mcal-layer': [1400, 35],
-            'concept:hardware': [1740, 700]
-        };
-
-        Object.keys(modulePositions).forEach(function (nodeId) {
-            positions[nodeId] = {
-                x: modulePositions[nodeId][0] * semanticScale,
-                y: modulePositions[nodeId][1] * semanticScale
-            };
-        });
-
-        var fallbackIndex = 0;
-        allNodes.forEach(function (node) {
-            if ((node.type === 'module' || node.type === 'concept') && !positions[node.id]) {
-                positions[node.id] = {
-                    x: (180 + (fallbackIndex % 8) * 240) * semanticScale,
-                    y: (1320 + Math.floor(fallbackIndex / 8) * 140) * semanticScale
-                };
-                fallbackIndex += 1;
-            }
-        });
-
-        // API 以所属模块为中心形成卫星环，展开时仍能保持模块语义。
-        placeApiSatellites(positions, 112, 62, 10);
-
-        var flowNodes = allNodes.filter(function (node) { return node.type === 'flow-step'; });
-        flowNodes.forEach(function (node, index) {
-            positions[node.id] = {
-                x: (120 + (index % 8) * 260) * semanticScale,
-                y: (1420 + Math.floor(index / 8) * 150) * semanticScale
-            };
-        });
-
-        return positions;
-    }
-
     function syncOrbitBackdrop() {
         var orbitSystem = document.getElementById('orbitSystem');
         var stage = document.getElementById('graphStage');
@@ -1907,102 +1558,23 @@
         });
     }
 
-    function updateForceLayoutLabels() {
-        if (!cy) { return; }
-
-        cy.edges().removeClass('force-label-primary');
-        var candidates = cy.edges('.force-edge').filter(function (edge) {
-            return edge.data('_visible') && edge.data('canvasLabel');
-        });
-        var preferredProfiles = [
-            'Application',
-            'Communication signal',
-            'CAN signal',
-            'Runtime scheduling',
-            'Project/Vendor specific'
-        ];
-        var selectedIds = {};
-        var selectedTypes = {};
-        var labelCount = 0;
-
-        function markFirst(predicate) {
-            if (labelCount >= FORCE_LAYOUT_LABEL_LIMIT) { return; }
-            var edge = candidates.filter(function (candidate) {
-                return !selectedIds[candidate.id()] && predicate(candidate);
-            }).first();
-            if (!edge.length) { return; }
-            edge.addClass('force-label-primary');
-            selectedIds[edge.id()] = true;
-            selectedTypes[edge.data('type')] = true;
-            labelCount += 1;
-        }
-
-        preferredProfiles.forEach(function (profile) {
-            markFirst(function (edge) { return edge.data('profile') === profile; });
-        });
-
-        ['SCHEDULES_OR_ACTIVATES', 'SPECIAL_ACCESS', 'DEPENDS_ON', 'CALLBACK_TO']
-            .forEach(function (edgeType) {
-                if (selectedTypes[edgeType]) { return; }
-                markFirst(function (edge) { return edge.data('type') === edgeType; });
-            });
-
-        candidates.forEach(function (edge) {
-            markFirst(function (candidate) { return candidate.id() === edge.id(); });
-        });
-    }
-
-    function setLayoutPresentation(layoutName) {
-        var isOrbit = layoutName === 'orbit';
-        var stage = document.getElementById('graphStage');
-        var stageModes = ['orbit-mode', 'semantic-mode', 'cose-mode', 'breadthfirst-mode', 'concentric-mode'];
-        if (stage) {
-            stage.classList.remove.apply(stage.classList, stageModes);
-            stage.classList.add(layoutName + '-mode');
-        }
-        if (!cy) { return; }
-
-        cy.nodes().removeClass('atlas-planet atlas-core atlas-anchor orbit-planet orbit-core orbit-anchor node-hover');
-        cy.edges().removeClass('atlas-edge orbit-edge semantic-edge force-edge force-label-primary hierarchy-edge impact-edge');
-        cy.nodes('[type="module"]').addClass('atlas-planet');
-        cy.getElementById('concept:hardware').addClass('atlas-core');
+    function setLayoutPresentation() {
+        cy.nodes('[type="module"]').addClass('atlas-planet orbit-planet');
+        cy.getElementById('concept:hardware').addClass('atlas-core orbit-core');
         cy.nodes('[type="concept"]').forEach(function (node) {
-            if (node.id() !== 'concept:hardware') { node.addClass('atlas-anchor'); }
+            if (node.id() !== 'concept:hardware') { node.addClass('atlas-anchor orbit-anchor'); }
         });
-
-        var layoutEdgeClass = {
-            orbit: 'orbit-edge',
-            semantic: 'semantic-edge',
-            cose: 'force-edge',
-            breadthfirst: 'hierarchy-edge',
-            concentric: 'impact-edge'
-        }[layoutName];
         cy.edges().forEach(function (edge) {
-            if (['DEPENDS_ON', 'SCHEDULES_OR_ACTIVATES', 'SPECIAL_ACCESS', 'CALLBACK_TO']
-                .indexOf(edge.data('type')) >= 0) {
-                edge.addClass('atlas-edge');
-                if (layoutEdgeClass) { edge.addClass(layoutEdgeClass); }
+            if (['DEPENDS_ON', 'SCHEDULES_OR_ACTIVATES', 'SPECIAL_ACCESS', 'CALLBACK_TO'].includes(edge.data('type'))) {
+                edge.addClass('atlas-edge orbit-edge');
             }
         });
-        if (layoutName === 'cose') {
-            updateForceLayoutLabels();
-        }
-        if (isOrbit) {
-            cy.nodes('[type="module"]').addClass('orbit-planet');
-            cy.getElementById('concept:hardware').addClass('orbit-core');
-            cy.nodes('[type="concept"]').forEach(function (node) {
-                if (node.id() !== 'concept:hardware') { node.addClass('orbit-anchor'); }
-            });
-            syncOrbitBackdrop();
-        }
     }
 
-    /* ==========================================================
-       Run a named layout
-       ========================================================== */
-    function runLayout(layoutName) {
+    function runLayout() {
         if (!cy) { return; }
 
+        restoreFocusPositions();
         var previousLayoutRun = activeLayoutRun;
         activeLayoutRun = null;
         if (previousLayoutRun && typeof previousLayoutRun.stop === 'function') {
@@ -2010,114 +1582,21 @@
         }
         cy.stop();
 
-        var layoutRun;
-        setLayoutPresentation(layoutName);
-        var visibleElements = cy.elements().filter(function (element) {
-            return element.data('_visible');
+        setLayoutPresentation();
+        // 预先定位隐藏的 API 和流程节点，路径追踪展开时避免堆叠在原点。
+        const positions = calculateOrbitPositions();
+        const layoutRun = cy.elements().layout({
+            name: 'preset',
+            positions: node => positions[node.id()] || { x: 1200, y: 820 },
+            animate: false,
+            fit: false
         });
-        applyReadableZoomConstraint(layoutName);
-        var automaticElements = getAutomaticLayoutElements(visibleElements);
-
-        switch (layoutName) {
-            case 'orbit':
-                var orbitPositions = calculateOrbitPositions();
-                layoutRun = visibleElements.layout({
-                    name: 'preset',
-                    positions: function (node) {
-                        return orbitPositions[node.id()] || { x: 1200, y: 820 };
-                    },
-                    animate: false,
-                    fit: false,
-                    padding: 90
-                });
-                break;
-
-            case 'semantic':
-                var positions = calculateSemanticPositions();
-                layoutRun = visibleElements.layout({
-                    name: 'preset',
-                    positions: function (node) {
-                        var pos = positions[node.id()];
-                        if (pos) { return pos; }
-                        // fallback: place unknown nodes near center
-                        return { x: 700 + Math.random() * 200, y: 500 + Math.random() * 200 };
-                    },
-                    animate: false,
-                    fit: false,
-                    padding: 105
-                });
-                break;
-
-            case 'cose':
-                var forceNodeCount = automaticElements.nodes().length;
-                layoutRun = automaticElements.layout({
-                    name: 'cose',
-                    animate: false,
-                    fit: false,
-                    padding: 110,
-                    nodeRepulsion: function () { return 360000; },
-                    idealEdgeLength: function () { return 560; },
-                    edgeElasticity: function () { return 128; },
-                    nodeOverlap: 180,
-                    componentSpacing: 260,
-                    gravity: 0.025,
-                    numIter: forceNodeCount > 120 ? 48 : 560,
-                    initialTemp: 420,
-                    coolingFactor: 0.96
-                });
-                break;
-
-            case 'breadthfirst':
-                var hierarchyRoots = cy.getElementById('module:swc')
-                    .union(cy.getElementById('module:dcm'))
-                    .union(cy.getElementById('module:os'))
-                    .intersection(visibleElements);
-                layoutRun = automaticElements.layout({
-                    name: 'breadthfirst',
-                    animate: false,
-                    fit: false,
-                    padding: 110,
-                    directed: true,
-                    spacingFactor: 1.35,
-                    nodeDimensionsIncludeLabels: true,
-                    roots: hierarchyRoots
-                });
-                break;
-
-            case 'concentric':
-                var impactPositions = calculateImpactPositions();
-                layoutRun = automaticElements.layout({
-                    name: 'preset',
-                    positions: function (node) {
-                        return impactPositions[node.id()] || { x: 1200, y: 820 };
-                    },
-                    animate: false,
-                    fit: false,
-                    padding: 110
-                });
-                break;
-
-            default:
-                layoutRun = visibleElements.layout({
-                    name: 'cose',
-                    animate: false,
-                    fit: false,
-                    padding: 40
-                });
-        }
 
         function finalizeLayoutPresentation() {
-            if (!cy || document.getElementById('layoutSelect').value !== layoutName) { return; }
-            positionLayoutAnchors(layoutName);
-            applyReadableZoomConstraint(layoutName);
+            arrangeApiFocus();
             applyLOD(getLOD(cy.zoom()), true);
-            if (layoutName === 'breadthfirst') {
-                focusCallTree();               // 调用瀑布：默认聚焦调用主干
-            } else {
-                fitAll(false);
-            }
+            fitAll(false);
             applyLOD(getLOD(cy.zoom()), true);
-            applyCallHierarchyStyles();
             syncOrbitBackdrop();
             scheduleMiniMap();
         }
@@ -2198,11 +1677,6 @@
             });
         });
 
-        var layoutSelect = document.getElementById('layoutSelect');
-        if (layoutSelect && layoutSelect.value === 'cose') {
-            updateForceLayoutLabels();
-        }
-
         if (viewState.focus && viewState.focus.elements) {
             viewState.focus.elements.forEach(function (element) {
                 element.data('_visible', true);
@@ -2234,6 +1708,11 @@
        Focus / center on a node
        ========================================================== */
     function focusNode(nodeId, enterFocus) {
+        if (enterFocus && nodeById[nodeId]?.type === 'module') {
+            chainView.open(nodeId);
+            return;
+        }
+        chainView.close();
         if (!cy) { return; }
         var node = cy.getElementById(nodeId);
         if (!node || node.length === 0) { return; }
@@ -2299,7 +1778,6 @@
             }
         });
 
-        applyReadableZoomConstraint(document.getElementById('layoutSelect').value);
         applyLOD(getLOD(cy.zoom()), true);
         fitElements(cy.getElementById(moduleId).union(apiNodes), { padding: 42 });
 
@@ -2485,6 +1963,9 @@
 
     function updateTraceControls() {
         var panel = document.getElementById('tracePanel');
+        const routeBar = document.getElementById('traceRoute');
+        routeBar.hidden = !viewState.trace;
+        if (!viewState.trace) routeBar.replaceChildren();
         var previousButton = document.getElementById('tracePreviousButton');
         var nextButton = document.getElementById('traceNextButton');
         var output = document.getElementById('traceStepValue');
@@ -2502,6 +1983,21 @@
         output.textContent = step + ' / ' + total;
         previousButton.disabled = step <= 1;
         nextButton.disabled = step >= total;
+        if (!routeBar.childElementCount) {
+            viewState.trace.nodeIds.forEach((id, index) => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.textContent = cy.getElementById(id).data('orbitLabel');
+                item.title = nodeById[id].name;
+                item.onclick = () => showTraceStep(index, true);
+                routeBar.append(item);
+            });
+        }
+        Array.from(routeBar.children).forEach((item, index) => {
+            item.setAttribute('aria-current', index === step - 1 ? 'step' : 'false');
+        });
+        const active = routeBar.children[step - 1];
+        routeBar.scrollLeft = active.offsetLeft - (routeBar.clientWidth - active.offsetWidth) / 2;
     }
 
     function showTraceStep(index, moveCamera) {
@@ -2545,6 +2041,7 @@
     function startTrace(path, edgeIds) {
         if (viewState.focus) { exitFocusMode(false); }
         clearTraceTimers();
+        document.getElementById('traceRoute').replaceChildren();
         viewState.trace = {
             nodeIds: path.slice(),
             edgeIds: edgeIds.slice(),
@@ -2816,7 +2313,7 @@
         panel.querySelectorAll('.adjacent-list button[data-node-id]').forEach(function (button) {
             button.addEventListener('click', function () {
                 var nid = button.getAttribute('data-node-id');
-                focusNode(nid);
+                focusNode(nid, nodeById[nid].type === 'module');
             });
         });
     }
@@ -2899,7 +2396,7 @@
 
         // prioritize exact name match
         for (var i = 0; i < searchIndex.length; i++) {
-            if (searchIndex[i].name.toLowerCase() === q) {
+            if (searchIndex[i].name.toLowerCase() === q || searchIndex[i].id === 'module:' + q) {
                 exactMatch = searchIndex[i];
                 break;
             }
@@ -3120,6 +2617,10 @@
         /* --- Node click --- */
         cy.on('tap', 'node', function (evt) {
             var node = evt.target;
+            if (node.data('type') === 'module') {
+                chainView.open(node.id());
+                return;
+            }
             viewState.selectedNodeId = node.id();
             syncApiDetailMode(node.id());
             updateContextActions();
@@ -3187,19 +2688,14 @@
         /* --- 双击进入局部图，API 展开由详情面板显式控制。 --- */
         cy.on('dbltap', 'node', function (evt) {
             hideHoverPreview();
+            if (evt.target.data('type') === 'module') { return; }
             enterFocusMode(evt.target.id(), 'both', 1);
         });
 
         /* --- Search input --- */
         var searchInput = document.getElementById('searchInput');
-        var searchTimeout = null;
         searchInput.addEventListener('input', function () {
-            if (searchTimeout) { clearTimeout(searchTimeout); }
-            var q = searchInput.value;
-            searchTimeout = setTimeout(function () {
-                var results = searchNodes(q);
-                showSearchResults(results);
-            }, 150);
+            showSearchResults(searchNodes(searchInput.value));
         });
 
         searchInput.addEventListener('keydown', function (evt) {
@@ -3252,11 +2748,19 @@
                 searchInput.focus();
                 searchInput.select();
             }
+            if (chainView.isOpen()) {
+                if (evt.key === 'Escape' && !editable) { chainView.close(); }
+                return;
+            }
             if (editable && evt.key !== 'Escape') { return; }
             if (evt.key.toLowerCase() === 'f' && !evt.ctrlKey && !evt.metaKey) {
                 evt.preventDefault();
                 if (evt.shiftKey) { fitSelection(); }
                 else { fitAll(true); }
+            }
+            if (viewState.trace && ['ArrowLeft', 'ArrowRight'].includes(evt.key)) {
+                evt.preventDefault();
+                showTraceStep(viewState.trace.index + (evt.key === 'ArrowRight' ? 1 : -1), true);
             }
             if (evt.key === 'Escape' && viewState.trace) {
                 evt.preventDefault();
@@ -3280,12 +2784,28 @@
             }, getMotionDuration('fast'));
         });
 
+        let compactLayout = compactScreen.matches;
         window.addEventListener('resize', function () {
             if (!cy) { return; }
             if (resizeFrame) { return; }
             resizeFrame = window.requestAnimationFrame(function () {
                 resizeFrame = null;
+                const wasFitted = fittedViewport && Math.abs(fittedViewport.zoom - cy.zoom()) < 0.01 &&
+                    Math.hypot(fittedViewport.pan.x - cy.pan().x, fittedViewport.pan.y - cy.pan().y) < 2;
                 cy.resize();
+                if (compactLayout !== compactScreen.matches) {
+                    runLayout();
+                } else if (wasFitted && !viewState.focus && !viewState.trace) {
+                    fitAll(false);
+                }
+                // 旧视口快照使用像素坐标，尺寸变化后按当前上下文重新定位。
+                if (viewState.focus) {
+                    viewState.cameraSnapshot = null;
+                    fitElements(viewState.focus.elements, { padding: compactScreen.matches ? 10 : 42, maxZoom: 1.25, animate: false });
+                } else if (viewState.trace) {
+                    fitElements(getTraceElements(), { padding: 24, animate: false });
+                }
+                compactLayout = compactScreen.matches;
                 handleViewportChange();
             });
         });
@@ -3351,19 +2871,13 @@
                         updateStats();
                     }
                     if (['filterModules', 'filterApis', 'filterConcepts', 'filterFlows'].indexOf(id) >= 0) {
-                        runLayout(document.getElementById('layoutSelect').value);
+                        runLayout();
                     }
                 });
             }
         });
 
         /* --- Layout selector --- */
-        document.getElementById('layoutSelect').addEventListener('change', function () {
-            if (viewState.focus) { exitFocusMode(false); }
-            if (viewState.trace) { clearPath(); }
-            runLayout(this.value);
-        });
-
         /* --- Toolbar buttons --- */
         document.getElementById('fitButton').addEventListener('click', function () {
             fitAll(true);
@@ -3397,8 +2911,7 @@
             if (viewState.focus) { exitFocusMode(false); }
             applyVisibility();
             clearPath();
-            document.getElementById('layoutSelect').value = 'orbit';
-            runLayout('orbit');
+            runLayout();
         });
 
         /* --- Show all APIs --- */
@@ -3406,8 +2919,7 @@
             viewState.apiDetail = 'all';
             document.getElementById('apiDetailSelect').value = 'all';
             syncApiDetailMode();
-            document.getElementById('layoutSelect').value = 'semantic';
-            runLayout('semantic');
+            runLayout();
             showToast('已显示全部 ' + (GRAPH_DATA.meta.apiCount || 0) + ' 个 API；已启用 LOD 降载');
         });
 
@@ -3483,7 +2995,9 @@
         document.getElementById('helpButton').addEventListener('click', showGraphHint);
         document.getElementById('miniMap').addEventListener('click', centerFromMiniMap);
 
-        document.querySelector('.mini-map-shell').addEventListener('toggle', scheduleMiniMap);
+        const miniMapShell = document.querySelector('.mini-map-shell');
+        miniMapShell.open = window.innerWidth > 980 && window.innerHeight >= 760;
+        miniMapShell.addEventListener('toggle', scheduleMiniMap);
     }
 
     /* ==========================================================
@@ -3509,6 +3023,22 @@
         return 'center';
     }
 
+    const ORBIT_LABELS = {
+        'concept:application': '应用层',
+        'concept:service-layer': '服务层',
+        'concept:ecu-abstraction': 'ECU 抽象',
+        'concept:mcal-layer': 'MCAL',
+        'concept:hardware': '硬件'
+    };
+
+    function getOrbitColor(layer) {
+        if (layer.includes('MCAL')) { return '#63e0bf'; }
+        if (layer.includes('Abstraction')) { return '#c0a4ff'; }
+        if (layer.includes('Services')) { return '#83baff'; }
+        if (layer === 'Hardware' || layer === 'Complex Drivers') { return '#ffb28a'; }
+        return '#ffd47e';
+    }
+
     function initializeGraph() {
         loadData();
 
@@ -3519,6 +3049,8 @@
                 data: {
                     id: n.id,
                     name: n.name,
+                    orbitLabel: ORBIT_LABELS[n.id] || n.name.match(/\(([^()]+)\)$/)?.[1] || n.name,
+                    orbitColor: getOrbitColor(n.layer || ''),
                     type: n.type,
                     layer: n.layer || '',
                     classification: n.classification || '',
@@ -3561,7 +3093,7 @@
             layout: { name: 'preset' },  // placeholder, the selected layout runs next
             minZoom: ZOOM_LIMITS.min,
             maxZoom: ZOOM_LIMITS.max,
-            pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+            pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
             hideEdgesOnViewport: true,
             textureOnViewport: true,
             motionBlur: false
@@ -3583,8 +3115,23 @@
         updateFocusUi();
         showGraphHint();
 
-        // run default layout
-        runLayout('orbit');
+        runLayout();
+        chainView = createChainView({
+            nodeById, allEdges, apiByParent, escapeHtml,
+            onOpen() {
+                hideHoverPreview();
+                if (viewState.focus) { exitFocusMode(true); }
+                if (viewState.trace) { clearPath(); fitAll(false); }
+                closeDetailsPanel();
+                setPanelOpen('controlPanel', false);
+            },
+            onInspect(id) { focusNode(id, nodeById[id].type !== 'module'); },
+            onTrace(id) {
+                document.getElementById('sourceInput').value = nodeById[id].name;
+                setPanelOpen('controlPanel', true);
+                document.getElementById('targetInput').focus();
+            }
+        });
     }
 
     /* ==========================================================

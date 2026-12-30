@@ -16,6 +16,8 @@ REQUIRED_FILES = [
     VIEWER / "index.html",
     VIEWER / "styles.css",
     VIEWER / "app.js",
+    VIEWER / "chain.js",
+    VIEWER / "chain.css",
     VIEWER / "README.md",
     VIEWER / "THIRD_PARTY_NOTICES.md",
     DATA_FILE,
@@ -31,7 +33,7 @@ REQUIRED_CONTROLS = [
     'id="sourceInput"',
     'id="targetInput"',
     'id="detailsPanel"',
-    'id="layoutSelect"',
+    'id="chainView"',
     'id="findPathButton"',
     'id="clearPathButton"',
     'id="filterModules"',
@@ -243,6 +245,21 @@ def checkDataFiles(errors: list[str]) -> tuple[int, int, int, int]:
                 f"{edge.get('label')!r}, {edge.get('profile')!r}"
             )
 
+    # 链路页依赖同一场景内完整的有向序列，不能把分叉或断链展示成单一路径。
+    profiles = {"can_tx", "can_rx", "diagnostic_rx", "memory_write", "spi_async"}
+    runtime = [edge for edge in edges if edge.get("type") == "CALLS_OR_FLOWS_TO"]
+    if {edge.get("profile") for edge in runtime} != profiles:
+        errors.append("运行流程场景与链路页不一致")
+    for profile in profiles:
+        links = [edge for edge in runtime if edge.get("profile") == profile]
+        successors = {edge["source"]: edge["target"] for edge in links}
+        starts = set(successors) - set(successors.values())
+        current = next(iter(starts), None)
+        while current in successors:
+            current = successors.pop(current)
+        if len(starts) != 1 or successors or len({edge["source"] for edge in links}) != len(links):
+            errors.append(f"运行场景不是连续的单向链路: {profile}")
+
     # metadata consistency
     if meta.get("nodeCount") != len(nodes):
         errors.append("meta.nodeCount mismatch")
@@ -302,11 +319,9 @@ def checkHtml(errors: list[str]) -> None:
         errors.append("HTML missing graph-data.js script tag")
     if 'src="app.js"' not in html:
         errors.append("HTML missing app.js script tag")
-    if '<option value="orbit" selected>' not in html:
-        errors.append("HTML missing default planetary orbit layout option")
-    for label in ("架构泳道", "关系星云", "调用瀑布", "影响波纹"):
-        if label not in html:
-            errors.append(f"HTML missing redesigned layout label: {label}")
+    for token in ('src="chain.js"', 'href="chain.css"', 'href="#module=pdur&flow=can_tx"', 'class="graph-stage orbit-mode"'):
+        if token not in html:
+            errors.append(f"HTML missing chain or orbit entry: {token}")
     if '<meta name="theme-color" content="#090d14">' not in html:
         errors.append("HTML theme color must match the dark site background")
 
@@ -323,17 +338,10 @@ def checkAppJs(errors: list[str]) -> None:
         "initializeGraph",
         "buildStyles",
         "calculateOrbitPositions",
-        "calculateSemanticPositions",
-        "getImpactLevel",
-        "calculateImpactPositions",
-        "getLayoutZoomFloor",
         "keepCanvasZoomGesture",
-        "getAutomaticLayoutElements",
-        "positionLayoutAnchors",
         "placeApiSatellites",
         "pointOnOrbit",
         "setLayoutPresentation",
-        "updateForceLayoutLabels",
         "syncOrbitBackdrop",
         "runLayout",
         "setupEvents",
@@ -391,7 +399,7 @@ def checkAppJs(errors: list[str]) -> None:
         errors.append("app.js uses a Cytoscape type/:visible selector that emits runtime warnings")
     browserZoomBlock = re.search(
         r"function keepCanvasZoomGesture\(container\) \{(?P<body>.*?)"
-        r"\n    \}\n\n    function getAutomaticLayoutElements",
+        r"\n    \}\n\n    function placeExpandedApisAroundModule",
         jsContent,
         re.DOTALL,
     )
@@ -411,15 +419,12 @@ def checkAppJs(errors: list[str]) -> None:
             errors.append("Ctrl+wheel handler must run in non-passive capture phase")
         if "stopImmediatePropagation()" in browserZoomBody or "stopPropagation()" in browserZoomBody:
             errors.append("Ctrl+wheel handler must keep Cytoscape graph zoom handling intact")
-    breadthfirstBlock = re.search(
-        r"case 'breadthfirst':(?P<body>.*?)case 'concentric':",
-        jsContent,
-        re.DOTALL,
-    )
-    if not breadthfirstBlock or "animate: false" not in breadthfirstBlock.group("body"):
-        errors.append("breadthfirst layout must avoid animated endpoint crossings")
-    elif "fit: false" not in breadthfirstBlock.group("body"):
-        errors.append("breadthfirst layout must defer viewport fitting to the layout-stop finalizer")
+    chain = (VIEWER / "chain.js").read_text(encoding="utf-8")
+    for token in ("createChainView", "CALLS_OR_FLOWS_TO", "CALLBACK_TO", "DEPENDS_ON", "parentModule", "hashchange"):
+        if token not in chain:
+            errors.append(f"chain.js missing relationship navigation: {token}")
+    if "chainView.open(node.id())" not in jsContent:
+        errors.append("module tap must open the chain view")
     if not re.search(
         r"layoutRun\.one\('layoutstop', function \(\) \{.*?"
         r"finalizeLayoutPresentation\(\);.*?\}\);\s*layoutRun\.run\(\);",
@@ -438,40 +443,24 @@ def checkAppJs(errors: list[str]) -> None:
         "edge.orbit-edge",
         "node.atlas-planet",
         "edge.atlas-edge",
-        "edge.semantic-edge",
-        "edge.force-edge",
-        "FORCE_LAYOUT_LABEL_LIMIT",
-        "preferredProfiles",
-        "edge.hierarchy-edge",
-        "edge.impact-edge",
         "node-hover",
-        "runLayout('orbit')",
+        "runLayout()",
         "ZOOM_LOD",
         "ZOOM_LIMITS",
         "MOTION",
         "requestAnimationFrame",
         "getCameraObstructions",
-        "getLayoutZoomFloor(layoutName)",
         "underlay-opacity",
         "edge.profile === 'I/O'",
-        "nodeRepulsion: function () { return 360000; }",
-        "edgeElasticity: function () { return 128; }",
-        "forceNodeCount > 120 ? 48 : 560",
         "cy.stop()",
-        "pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)",
+        "pixelRatio: Math.min(window.devicePixelRatio || 1, 2)",
+        "label': 'data(orbitLabel)",
+        "getCompactOrbitPositions",
+        "orbitColor",
         "textureOnViewport: true",
-        "spacingFactor: 1.35",
-        "ringSizes",
         "ringCapacity = 8 + ringIndex * 4",
         "radius = 175 + ringIndex * 140",
         "#DCE5FF #7C9CFF #304A9A",
-        "focusCallTree",
-        "applyCallHierarchyStyles",
-        "getCallTreeRoots",
-        "ZOOM_LOD_BREADTHFIRST",
-        "call-root",
-        "call-depth-1",
-        "call-primary-edge",
     ):
         if token not in jsContent:
             errors.append(f"app.js missing required presentation behavior: {token}")
@@ -507,10 +496,6 @@ def checkCss(errors: list[str]) -> None:
         ".orbit-system",
         ".orbit-ring",
         ".graph-stage.orbit-mode",
-        ".graph-stage.semantic-mode",
-        ".graph-stage.cose-mode",
-        ".graph-stage.breadthfirst-mode",
-        ".graph-stage.concentric-mode",
     ):
         if selector not in css:
             errors.append(f"styles.css missing planetary layout styling: {selector}")

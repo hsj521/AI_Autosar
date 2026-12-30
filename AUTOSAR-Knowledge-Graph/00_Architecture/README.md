@@ -21,8 +21,8 @@ summary: "00_Architecture 目录索引。"
 
 ## Pages
 
-- [[Application_Software|Application Software]] ([文件](Application_Software.md))
 - [[AUTOSAR_Classic_Architecture|AUTOSAR Classic Architecture]] ([文件](AUTOSAR_Classic_Architecture.md))
+- [[Application_Software|Application Software]] ([文件](Application_Software.md))
 - [[MCAL_Layer|MCAL Layer]] ([文件](MCAL_Layer.md))
 - [[Microcontroller_Hardware|Microcontroller Hardware]] ([文件](Microcontroller_Hardware.md))
 - [[Relationship_Types|Relationship Types]] ([文件](Relationship_Types.md))

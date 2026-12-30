@@ -14,7 +14,7 @@ tags:
   - "knowledge-graph/index"
 sources:
   - "https://www.autosar.org/standards/classic-platform/"
-summary: "03_BSW\\Communication 目录索引。"
+summary: "03_BSW/Communication 目录索引。"
 ---
 
 # Communication Index

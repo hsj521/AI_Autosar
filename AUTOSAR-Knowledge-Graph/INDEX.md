@@ -57,7 +57,7 @@ summary: "按目录和层级组织的 AUTOSAR 知识图谱全局索引。"
 ## 02_RTE
 
 - [[RTE|Runtime Environment (RTE)]] ([Runtime Environment (RTE)](02_RTE/RTE.md)) — 实现 VFB 到具体 ECU 的映射，为 SWC 提供位置透明的通信、模式、参数、IRV 和服务调用接口。
-## 03_BSW\Communication
+## 03_BSW/Communication
 
 - [[CanIf|CAN Interface (CanIf)]] ([CAN Interface (CanIf)](03_BSW/Communication/CanIf.md)) — 抽象一个或多个 CAN Driver，为 PduR/CanTp 等上层提供统一 L-PDU 发送、接收、控制器和收发器状态接口。
 - [[CanTp|CAN Transport Layer (CanTp)]] ([CAN Transport Layer (CanTp)](03_BSW/Communication/CanTp.md)) — 在 CAN/CAN FD N-PDU 上实现 ISO-TP 分段、流控、重组和 N_As/N_Bs/N_Cs 等超时，为 Dcm 等上层提供长报文传输。
@@ -67,17 +67,17 @@ summary: "按目录和层级组织的 AUTOSAR 知识图谱全局索引。"
 - [[PduR|PDU Router (PduR)]] ([PDU Router (PduR)](03_BSW/Communication/PduR.md)) — 按静态路由表在上层通信模块与通信接口/传输协议之间转发 I-PDU，不解释信号语义。
 - [[SoAd|Socket Adaptor (SoAd)]] ([Socket Adaptor (SoAd)](03_BSW/Communication/SoAd.md)) — 把 PDU Router 等上层的 IF/TP PDU 映射到 TCP/UDP socket connection，并管理 socket connection 状态与 PDU header。
 - [[TcpIp|TCP/IP Stack (TcpIp)]] ([TCP/IP Stack (TcpIp)](03_BSW/Communication/TcpIp.md)) — 向 SoAd 提供 TCP、UDP、IP 和地址管理服务，并通过 EthIf 发送和接收 Ethernet frame。
-## 03_BSW\Diagnostic
+## 03_BSW/Diagnostic
 
 - [[Dcm|Diagnostic Communication Manager (Dcm)]] ([Diagnostic Communication Manager (Dcm)](03_BSW/Diagnostic/Dcm.md)) — 终止诊断协议传输，解析 UDS/OBD 请求，管理会话、安全等级和服务分发，并通过应用回调或 Dem 执行服务。
 - [[Dem|Diagnostic Event Manager (Dem)]] ([Diagnostic Event Manager (Dem)](03_BSW/Diagnostic/Dem.md)) — 接收监控器事件状态，执行 debounce、UDS 状态位和事件内存管理，为 Dcm 提供 DTC、快照及扩展数据查询。
-## 03_BSW\Memory
+## 03_BSW/Memory
 
 - [[Fee|Flash EEPROM Emulation (Fee)]] ([Flash EEPROM Emulation (Fee)](03_BSW/Memory/Fee.md)) — 在擦除粒度较大的 Flash 上实现逻辑 EEPROM block、磨损均衡和掉电一致性，并向 MemIf 暴露 block API。
 - [[Fls|Flash Driver (Fls)]] ([Flash Driver (Fls)](03_BSW/Memory/Fls.md)) — 提供对片上或外部映射 Flash 的硬件相关擦除、写入、读取、比较和 blank check 服务。
 - [[MemIf|Memory Abstraction Interface (MemIf)]] ([Memory Abstraction Interface (MemIf)](03_BSW/Memory/MemIf.md)) — 以 device index 将 NvM 请求分派给 Fee 或 Ea，为上层提供统一异步 block 存储接口。
 - [[NvM|NVRAM Manager (NvM)]] ([NVRAM Manager (NvM)](03_BSW/Memory/NvM.md)) — 以逻辑 Block 管理 RAM/NV/ROM 数据、冗余、CRC、默认值和异步作业，对应用及其他 BSW 隐藏底层存储设备。
-## 03_BSW\OS
+## 03_BSW/OS
 
 - [[AUTOSAR_OS|AUTOSAR Operating System (OS)]] ([AUTOSAR Operating System (OS)](03_BSW/OS/AUTOSAR_OS.md)) — 提供静态配置、优先级调度、任务、ISR、事件、资源、计数器、Alarm、ScheduleTable 及保护机制。
 ## 04_ECU_Abstraction

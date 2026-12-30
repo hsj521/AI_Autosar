@@ -100,6 +100,8 @@ Viewer 部署必须包含以下目录和文件：
 
 - `viewer/index.html`
 - `viewer/app.js`
+- `viewer/chain.js`
+- `viewer/chain.css`
 - `viewer/styles.css`
 - `viewer/data/graph-data.js`
 - `viewer/vendor/cytoscape.min.js`

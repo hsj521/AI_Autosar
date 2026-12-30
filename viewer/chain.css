@@ -1,0 +1,181 @@
+/* 调用链使用原生文字与矢量方向标记，缩放时保持清晰。 */
+.chain-example {
+    padding: 4px 10px;
+    color: #88e6d3;
+    font-size: 13px;
+    text-decoration: none;
+}
+#chainView {
+    --mint: #63e4c6;
+    --line: #27384d;
+    --muted: #a0b2cc;
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    overflow: auto;
+    background: radial-gradient(ellipse at 50% 25%, #12273c 0, transparent 60%), #090f19;
+}
+.chain-body {
+    max-width: 1440px;
+    margin: auto;
+    padding: 20px clamp(24px, 5vw, 84px) 56px;
+}
+.chain-body :is(button, a) {
+    text-decoration: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.chain-body :is(a, button):hover { color: var(--mint); }
+.chain-body :is(button, a, summary):focus-visible { outline: 2px solid var(--mint); outline-offset: -2px; }
+.chain-body p, .chain-body small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.chain-nav, .chain-header, .chain-tabs { display: flex; align-items: center; gap: 16px; }
+.chain-nav { font-size: 14px; color: var(--muted); }
+.chain-nav a { color: #c5dbff; }
+.chain-nav span { opacity: .5; }
+.chain-nav button, .chain-header button { margin-left: auto; color: #a4c8ff; font-size: 14px; }
+.chain-header { margin: 20px 0; }
+.chain-header h2 { outline: none; font: 700 36px/1.2 var(--font-display); letter-spacing: -.03em; }
+.chain-header div { padding-left: 18px; border-left: 1px solid #41536a; }
+.chain-header b { font-size: 16px; }
+.chain-header button { padding: 7px 14px; border: 1px solid #39506c; border-radius: 8px; white-space: nowrap; }
+.chain-tabs { border-bottom: 1px solid var(--line); gap: 28px; overflow-x: auto; }
+.chain-tabs a { padding: 8px 2px 12px; font-size: 15px; color: var(--muted); white-space: nowrap; }
+.chain-tabs a[aria-current] { color: var(--mint); box-shadow: inset 0 -3px var(--mint); font-weight: 700; }
+.chain-hero, .relation-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 9% minmax(0,1.08fr) 9% minmax(0,1fr);
+    align-items: center;
+}
+.chain-hero {
+    padding: 32px 2%;
+    background-image: radial-gradient(#829cb51c 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+.chain-body .chain-node, .chain-end {
+    border: 1px solid #405b7d;
+    background: #101e31;
+    border-radius: 14px;
+    display: grid;
+    gap: 5px;
+    padding: 20px clamp(14px, 1.65vw, 24px);
+    min-width: 0;
+}
+.chain-end { border-style: dashed; color: var(--muted); text-align: center; background: transparent; }
+.chain-node small { color: #96c3ff; font: 600 13px var(--font-ui); }
+.chain-node strong { font: 700 26px/1.5 var(--font-display); }
+.chain-body code { font: 14px/1.5 var(--font-mono); color: #d2deef; overflow-wrap: anywhere; }
+.chain-body .chain-node[aria-current] {
+    border-color: var(--mint);
+    background: linear-gradient(115deg, #113837, #102634);
+    box-shadow: 0 0 32px #33ddb415;
+}
+.chain-node[aria-current] :is(small, strong) { color: var(--mint); }
+.chain-body .chain-node:hover { background: #183248; border-color: var(--mint); }
+.direction { position: relative; height: 3px; margin-right: 8px; background: var(--mint); }
+.direction::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -8px;
+    transform: translateY(-50%);
+    border: 8px solid transparent;
+    border-left: 14px solid var(--mint);
+    border-right: 0;
+}
+.chain-body h3 { font-size: 18px; }
+.chain-body h3 small { margin-left: 10px; }
+.route-section, .relation-section, .chain-apis { border-top: 1px solid var(--line); padding: 19px 0; }
+.route-heading { display: flex; align-items: center; justify-content: space-between; }
+.route-scroll button { padding: 0 12px; font-size: 18px; background: #172940; border-radius: 6px; }
+.route-track { position: relative; display: flex; overflow-x: auto; padding: 16px 0 8px; }
+.route-track .route-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 140px;
+    padding-right: 12px;
+    gap: 5px;
+    min-width: 0;
+}
+.route-step span {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-bottom: 5px;
+    border: 1px solid #537397;
+    background: #152641;
+    border-radius: 50%;
+    color: #b5d4ff;
+    font: 600 13px var(--font-mono);
+}
+.route-step:not(:last-child)::before, .route-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 39px;
+    right: 10px;
+    height: 2px;
+    background: #628bbb;
+}
+.route-step:not(:last-child)::after {
+    left: auto;
+    top: 11px;
+    width: 10px;
+    height: 10px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.route-step[aria-current] span, .route-step:hover span { background: var(--mint); color: #062524; border-color: var(--mint); }
+.route-step[aria-current] :is(b, code) { color: var(--mint); }
+.route-step code { font-size: 13px; color: #aec1da; }
+.relation-grid { grid-template-columns: minmax(0,1fr) 7% 16% 7% minmax(0,1fr); margin-top: 12px; }
+.relation-grid h4 { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.relation-grid :is(a,button) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    background: #122033;
+    overflow-wrap: anywhere;
+}
+.relation-grid :is(a,button):hover, .chain-apis button:hover { background: #1b3449; }
+.relation-grid span { color: #b1c2da; font-size: 13px; text-align: right; }
+.relation-center { text-align: center; font-size: 22px; font-weight: 700; color: var(--mint); }
+.dependency-path { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.dependency-path :is(a, b, button) { border: 1px solid #405b7d; border-radius: 8px; padding: 8px 12px; }
+.dependency-path b { color: var(--mint); border-color: currentColor; }
+.dependency-path span { font-size: 22px; color: #91bbfa; }
+.chain-note { padding: 14px; background: #141f30; }
+.chain-apis summary { cursor: pointer; font-weight: 600; }
+.chain-apis div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chain-apis button { font: 13px var(--font-mono); padding: 10px; background: #122033; border-radius: 6px; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+    .chain-body { padding: 12px 16px 40px; }
+    .chain-header { gap: 9px; margin: 14px 0; flex-wrap: wrap; }
+    .chain-header div { flex: 1; padding-left: 9px; }
+    .chain-header h2 { font-size: 25px; }
+    .chain-header b { font-size: 14px; }
+    .chain-header button { padding: 4px; border: none; font-size: 12px; }
+    .chain-tabs { gap: 18px; }
+    .chain-tabs a { font-size: 14px; }
+    .chain-hero, .relation-grid { grid-template-columns: 1fr; padding: 14px 0; }
+    .chain-body .chain-node { padding: 10px 14px; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; }
+    .chain-node strong { font-size: 19px; text-align: right; }
+    .chain-node code { grid-column: 1 / -1; }
+    .direction { justify-self: center; width: 3px; height: 20px; margin: 0 0 8px; }
+    .direction::after { top: auto; bottom: -8px; left: 50%; transform: translateX(-50%); border: 7px solid transparent; border-top: 11px solid var(--mint); border-bottom: 0; }
+    .route-track { display: grid; }
+    .route-track .route-step { display: grid; grid-template-columns: 38px 1fr; padding: 0 0 24px; gap: 0 10px; }
+    .route-step span { grid-row: 1 / 3; }
+    .route-step:not(:last-child)::before { left: 15px; top: 35px; bottom: 6px; width: 2px; height: auto; }
+    .route-step:not(:last-child)::after { left: 11px; top: auto; bottom: 5px; transform: rotate(90deg); }
+    .chain-example { padding: 4px; font-size: 12px; }
+}

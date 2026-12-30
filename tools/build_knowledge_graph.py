@@ -1313,6 +1313,7 @@ def writeGraphExport() -> None:
     with (exportDir / "nodes.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(
             stream,
+            lineterminator="\n",
             fieldnames=[
                 "id:ID(Entity)",
                 "name",
@@ -1341,6 +1342,7 @@ def writeGraphExport() -> None:
     with (exportDir / "edges.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(
             stream,
+            lineterminator="\n",
             fieldnames=[
                 ":START_ID(Entity)",
                 ":END_ID(Entity)",

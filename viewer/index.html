@@ -7,13 +7,18 @@
     <meta name="description" content="AUTOSAR Classic R22-11 交互式工程知识网图">
     <title>AUTOSAR Architecture Atlas</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="chain.css">
 </head>
 <body>
     <a class="skip-link" href="#graph">跳到知识图谱</a>
     <div class="app-shell">
         <header class="topbar">
             <div class="brand-block">
-                <span class="brand-index">A/22</span>
+                <svg class="brand-index" viewBox="0 0 40 40" aria-hidden="true">
+                    <path fill="#85baff" d="M20 1 39 11 20 21 1 11Z"/>
+                    <path fill="#998bf4" d="m1 17 19 10 19-10v6L20 33 1 23Z"/>
+                    <path fill="#59dbbc" d="m1 27 19 10 19-10v4L20 41 1 31Z"/>
+                </svg>
                 <div>
                     <p class="eyebrow">AUTOSAR CLASSIC · R22-11</p>
                     <h1>Architecture Atlas</h1>
@@ -24,8 +29,8 @@
                 <label for="searchInput">搜索节点</label>
                 <div class="search-field">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.65A8 8 0 1 1 3 11a8 8 0 0 1 16 0Z"/></svg>
-                    <input id="searchInput" list="nodeOptions" type="search" role="combobox" placeholder="定位 Module、API 或 Flow" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" aria-controls="searchResults">
-                    <kbd>Ctrl K</kbd>
+                    <input id="searchInput" list="nodeOptions" type="search" role="combobox" placeholder="搜索模块、API 或调用流程" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" aria-controls="searchResults">
+                    <kbd>⌘ / Ctrl K</kbd>
                 </div>
                 <datalist id="nodeOptions"></datalist>
             </div>
@@ -39,23 +44,14 @@
 
         <main class="workspace">
             <section id="graphStage" class="graph-stage orbit-mode" aria-label="交互式 AUTOSAR 知识网图">
-                <div class="architecture-strip" aria-hidden="true">
-                    <span><b>01</b>APPLICATION</span>
-                    <span><b>02</b>RTE</span>
-                    <span><b>03</b>BSW SERVICES</span>
-                    <span><b>04</b>ECU ABSTRACTION</span>
-                    <span><b>05</b>MCAL</span>
-                    <span><b>06</b>HARDWARE</span>
-                </div>
-
                 <div id="orbitBackdrop" class="orbit-backdrop" aria-hidden="true">
                     <div id="orbitSystem" class="orbit-system">
                         <span class="orbit-core-glow"></span>
-                        <span class="orbit-ring orbit-ring-mcal"><b>MCAL / DRIVER ORBIT</b></span>
-                        <span class="orbit-ring orbit-ring-abstraction"><b>ECU ABSTRACTION ORBIT</b></span>
-                        <span class="orbit-ring orbit-ring-services"><b>BSW SERVICES ORBIT</b></span>
-                        <span class="orbit-ring orbit-ring-rte"><b>RTE ORBIT</b></span>
-                        <span class="orbit-ring orbit-ring-application"><b>APPLICATION ORBIT</b></span>
+                        <span class="orbit-ring orbit-ring-mcal"></span>
+                        <span class="orbit-ring orbit-ring-abstraction"></span>
+                        <span class="orbit-ring orbit-ring-services"></span>
+                        <span class="orbit-ring orbit-ring-rte"></span>
+                        <span class="orbit-ring orbit-ring-application"></span>
                     </div>
                 </div>
 
@@ -143,14 +139,7 @@
                 </aside>
 
                 <div class="graph-toolbar" aria-label="视图操作">
-                    <label for="layoutSelect">布局</label>
-                    <select id="layoutSelect">
-                        <option value="orbit" selected>行星轨道</option>
-                        <option value="semantic">架构泳道</option>
-                        <option value="cose">关系星云</option>
-                        <option value="breadthfirst">调用瀑布</option>
-                        <option value="concentric">影响波纹</option>
-                    </select>
+                    <a class="chain-example" href="#module=pdur&flow=can_tx">调用链示例 ↗</a>
                     <span class="toolbar-rule"></span>
                     <button id="exportButton" type="button">导出 PNG</button>
                     <button id="fullscreenButton" type="button">全屏</button>
@@ -161,6 +150,14 @@
                     <button type="button" data-context-action="upstream">↑ Upstream</button>
                     <button type="button" data-context-action="downstream">↓ Downstream</button>
                     <button type="button" data-context-action="related">Related</button>
+                </div>
+
+                <div class="layer-key" aria-label="轨道图分层配色">
+                    <span>应用 / RTE</span>
+                    <span>服务层</span>
+                    <span>ECU 抽象</span>
+                    <span>MCAL</span>
+                    <span>硬件 / CDD</span>
                 </div>
 
                 <details class="graph-legend" aria-label="图例">
@@ -177,7 +174,7 @@
 
                 <section id="cameraDock" class="camera-dock" aria-label="视角控制">
                     <details class="mini-map-shell" open>
-                        <summary>ARCHITECTURE RADAR</summary>
+                        <summary>全局导航</summary>
                         <canvas id="miniMap" width="360" height="240" aria-label="图谱缩略图"></canvas>
                     </details>
                     <div class="zoom-control">
@@ -186,11 +183,12 @@
                         <button id="zoomInButton" type="button" aria-label="放大">+</button>
                     </div>
                     <div class="fit-control">
-                        <button id="fitSelectionButton" type="button">Fit Selection</button>
-                        <button id="fitButton" type="button">Fit All</button>
+                        <button id="fitSelectionButton" type="button">适配选中</button>
+                        <button id="fitButton" type="button">适配全图</button>
                     </div>
                 </section>
 
+                <nav id="traceRoute" aria-label="跳转到路径节点" hidden></nav>
                 <section id="tracePanel" class="trace-panel" aria-label="Trace Mode" hidden>
                     <span class="trace-mode-label">TRACE MODE</span>
                     <button id="tracePreviousButton" type="button">← Previous</button>
@@ -210,8 +208,9 @@
                     <strong>图引擎未载入</strong><p>请确认 `viewer/vendor/cytoscape.min.js` 存在，然后刷新页面。</p>
                 </div>
 
-                <div id="graphHint" class="graph-hint"><span>拖动画布</span><i></i><span>滚轮缩放</span><i></i><span>双击进入 Focus</span><i></i><span>F 适配全图</span></div>
+                <div id="graphHint" class="graph-hint"><span>拖动画布</span><i></i><span>滚轮缩放</span><i></i><span>单击模块查看调用链</span><i></i><span>F 适配全图</span></div>
             </section>
+            <section id="chainView" aria-label="模块调用链" hidden></section>
         </main>
 
         <footer class="footerbar">
@@ -224,6 +223,7 @@
     <noscript>此知识网图需要启用 JavaScript。</noscript>
     <script src="vendor/cytoscape.min.js"></script>
     <script src="data/graph-data.js"></script>
+    <script src="chain.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
